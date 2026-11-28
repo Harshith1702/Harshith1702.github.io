@@ -409,7 +409,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const avatarZoomModal = document.getElementById('avatar-zoom-modal');
   const avatarZoomImg = document.getElementById('avatar-zoom-img');
   const avatarZoomVideo = document.getElementById('avatar-zoom-video');
-  const profileAvatarVideo = document.getElementById('profile-avatar-video');
+  const profileAvatar = document.getElementById('profile-avatar') || document.getElementById('profile-avatar-video');
 
   function openImageZoom(src, alt) {
     if (avatarZoomModal && avatarZoomImg) {
@@ -452,14 +452,17 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  if (profileAvatarVideo) {
-    profileAvatarVideo.addEventListener('click', openAvatarZoom);
-    profileAvatarVideo.tabIndex = 0;
-    profileAvatarVideo.setAttribute('role', 'button');
-    profileAvatarVideo.addEventListener('keydown', (e) => {
+  if (profileAvatar) {
+    const handleAvatarClick = () => {
+      openImageZoom('img/about_harshith_full.jpg?v=2', 'Harshith Padakanti');
+    };
+    profileAvatar.addEventListener('click', handleAvatarClick);
+    profileAvatar.tabIndex = 0;
+    profileAvatar.setAttribute('role', 'button');
+    profileAvatar.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        openAvatarZoom();
+        handleAvatarClick();
       }
     });
   }
