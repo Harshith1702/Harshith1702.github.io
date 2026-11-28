@@ -154,7 +154,9 @@
         <div class="flex items-center gap-2.5 sm:gap-5 min-w-0 flex-1 mr-2">
           <div class="relative p-[2.5px] rounded-[8px] border-[1.5px] border-black/30 dark:border-white/[0.15] shrink-0 bg-white dark:bg-zinc-950 shadow-sm">
             <div class="relative w-12 h-12 sm:w-20 sm:h-20 rounded-[5px] overflow-hidden bg-zinc-100 dark:bg-zinc-900">
-              <img id="profile-avatar" class="h-full w-full object-cover cursor-zoom-in" src="img/about_harshith.jpg?v=2" alt="Harshith Padakanti" width="80" height="80" loading="eager" decoding="async" title="Click to expand photo"/>
+              <video id="profile-avatar-video" class="h-full w-full object-cover cursor-zoom-in" autoplay loop muted playsinline poster="img/about_harshith.jpg" preload="auto" title="Click to expand video">
+                <source src="video/avatar_loop.mp4" type="video/mp4"/>
+              </video>
             </div>
           </div>
           <div class="flex flex-col min-w-0">
@@ -1047,7 +1049,7 @@
 
   <!-- Avatar / Proof Zoom Modal (Minimalist Full-Res Lightbox) -->
   <div id="avatar-zoom-modal" class="avatar-modal" aria-hidden="true" role="dialog" aria-label="Expanded media modal">
-    <img id="avatar-zoom-img" class="avatar-modal-img" src="img/about_harshith_full.jpg?v=2" alt="Harshith Padakanti"/>
+    <img id="avatar-zoom-img" class="avatar-modal-img" src="img/about_harshith.jpg" alt="Expanded media"/>
     <video id="avatar-zoom-video" class="avatar-modal-img hidden" autoplay loop muted playsinline controls src="video/profile_avatar.mp4" poster="img/about_harshith.jpg"></video>
     <div class="avatar-modal-hint">Click anywhere or press Esc to close</div>
   </div>
