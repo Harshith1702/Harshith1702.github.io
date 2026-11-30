@@ -1537,11 +1537,20 @@ html.dark .ash-view-all-btn:hover {
 /* GitHub Contribution Calendar Grid (Crimson-Red with Sparkle Entrance) */
 .gh-calendar-wrap {
   position: relative;
-  padding: 12px 0;
+  padding: 6px 0;
   width: 100%;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+}
+#gh-total-count {
+  color: #18181b;
+  font-weight: 700;
+}
+html.dark #gh-total-count {
+  color: #fafafa !important;
 }
 .gh-calendar-wrap::-webkit-scrollbar {
   display: none;
