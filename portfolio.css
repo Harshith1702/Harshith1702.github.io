@@ -1565,19 +1565,19 @@ html.dark .gh-cell {
   transform: scale(1.35);
   z-index: 10;
 }
-/* Light Mode Monochrome Grayscale Levels */
+/* Light Mode Crimson-Red Contribution Levels */
 .gh-cell[data-level="0"] { background-color: #ebedf0; }
-.gh-cell[data-level="1"] { background-color: #b4b6be; }
-.gh-cell[data-level="2"] { background-color: #7b7e8c; }
-.gh-cell[data-level="3"] { background-color: #4a4d58; }
-.gh-cell[data-level="4"] { background-color: #18181b; }
+.gh-cell[data-level="1"] { background-color: #fecdd3; }
+.gh-cell[data-level="2"] { background-color: #fb7185; }
+.gh-cell[data-level="3"] { background-color: #e11d48; }
+.gh-cell[data-level="4"] { background-color: #881337; }
 
-/* Dark Mode - Exact match to user screenshot media_1794100013275.png */
+/* Dark Mode Crimson-Red Contribution Levels */
 html.dark .gh-cell[data-level="0"] { background-color: #1b1b1e; }
-html.dark .gh-cell[data-level="1"] { background-color: #393941; }
-html.dark .gh-cell[data-level="2"] { background-color: #4f4f56; }
-html.dark .gh-cell[data-level="3"] { background-color: #838383; }
-html.dark .gh-cell[data-level="4"] { background-color: #ababab; }
+html.dark .gh-cell[data-level="1"] { background-color: #4c0519; }
+html.dark .gh-cell[data-level="2"] { background-color: #9f1239; }
+html.dark .gh-cell[data-level="3"] { background-color: #f43f5e; }
+html.dark .gh-cell[data-level="4"] { background-color: #fecdd3; }
 
 /* Skills Chips with SVG brand icons (Fluid auto-wrap matching ashutoshx7.me) */
 .ash-skills-wrap {
