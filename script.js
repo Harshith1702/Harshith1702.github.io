@@ -708,14 +708,14 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // ----------------------------------------------------------
-  // 9. GITHUB 53-WEEK CONTRIBUTION CALENDAR (Monochrome)
-  // Fixed snapshot of the owner's GitHub contributions, pinned to its real dates.
+  // 9. GITHUB 53-WEEK CONTRIBUTION CALENDAR (Crimson-Red + Sparkle Wave)
   // ----------------------------------------------------------
   const calendarGrid = document.getElementById('gh-calendar-grid');
   const calendarTooltip = document.getElementById('gh-calendar-tooltip');
   const ghTotalCount = document.getElementById('gh-total-count');
   const ghDateRange = document.getElementById('gh-date-range');
   const ghMonthsHeader = document.getElementById('gh-months-header');
+  const calendarWrap = calendarGrid ? calendarGrid.closest('.gh-calendar-wrap') : null;
 
   if (calendarGrid) {
     const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -734,8 +734,75 @@ document.addEventListener('DOMContentLoaded', () => {
       return 4;
     }
 
+    // --------------------------------------------------------
+    // SPRING-PHYSICS TOOLTIP (stiffness: 520, damping: 38, mass: 0.6)
+    // --------------------------------------------------------
+    const TIP_SPRING = { stiffness: 520, damping: 38, mass: 0.6 };
+    let tipSpring = null;
+
+    function initTipSpring() {
+      if (tipSpring || !calendarTooltip) return;
+      let x = 0, y = 0, vx = 0, vy = 0, tx = 0, ty = 0;
+      let frame = 0, last = 0;
+
+      const rest = () =>
+        Math.abs(tx - x) < 0.2 && Math.abs(ty - y) < 0.2 &&
+        Math.abs(vx) < 0.2 && Math.abs(vy) < 0.2;
+
+      const apply = (nx, ny) => {
+        calendarTooltip.style.transform = `translate3d(${nx}px, ${ny}px, 0) translate(-50%, -100%) translateY(-7px)`;
+      };
+
+      const step = (now) => {
+        frame = 0;
+        let remain = Math.min(0.048, Math.max(0.001, (now - last) / 1000));
+        last = now;
+        const { stiffness: k, damping: d, mass: m } = TIP_SPRING;
+        const sub = 1 / 120;
+        while (remain > 0) {
+          const dt = Math.min(sub, remain);
+          remain -= dt;
+          vx += ((k * (tx - x) - d * vx) / m) * dt;
+          vy += ((k * (ty - y) - d * vy) / m) * dt;
+          x += vx * dt;
+          y += vy * dt;
+        }
+        if (rest()) {
+          x = tx; y = ty; vx = 0; vy = 0;
+          apply(x, y);
+          return;
+        }
+        apply(x, y);
+        frame = window.requestAnimationFrame(step);
+      };
+
+      const pause = () => {
+        if (frame) {
+          window.cancelAnimationFrame(frame);
+          frame = 0;
+        }
+      };
+
+      tipSpring = {
+        jump(nx, ny) {
+          pause();
+          x = tx = nx; y = ty = ny; vx = 0; vy = 0;
+          apply(x, y);
+        },
+        set(nx, ny) {
+          tx = nx; ty = ny;
+          if (!frame) {
+            last = performance.now();
+            frame = window.requestAnimationFrame(step);
+          }
+        },
+        pause
+      };
+    }
+
     function setupCalendarTooltips() {
       if (!calendarTooltip) return;
+      initTipSpring();
       const cells = calendarGrid.querySelectorAll('.gh-cell');
       cells.forEach(cell => {
         function showTooltip() {
@@ -754,18 +821,183 @@ document.addEventListener('DOMContentLoaded', () => {
           let message = `${count} contribution${count === 1 ? '' : 's'} on ${dateFormatted}`;
           if (count === 0) message = `No contributions on ${dateFormatted}`;
           calendarTooltip.textContent = message;
+
           const rect = cell.getBoundingClientRect();
-          calendarTooltip.style.left = `${rect.left + rect.width / 2}px`;
-          calendarTooltip.style.top = `${rect.top}px`;
-          calendarTooltip.classList.add('visible');
+          const targetX = rect.left + rect.width / 2;
+          const targetY = rect.top;
+
+          if (!calendarTooltip.classList.contains('visible')) {
+            tipSpring.jump(targetX, targetY);
+            calendarTooltip.classList.add('visible');
+          } else {
+            tipSpring.set(targetX, targetY);
+          }
         }
-        function hideTooltip() { calendarTooltip.classList.remove('visible'); }
+        function hideTooltip() {
+          calendarTooltip.classList.remove('visible');
+        }
         cell.addEventListener('mouseenter', showTooltip);
-        cell.addEventListener('mousemove', showTooltip);
         cell.addEventListener('mouseleave', hideTooltip);
         cell.addEventListener('focus', showTooltip);
         cell.addEventListener('blur', hideTooltip);
       });
+
+      if (calendarWrap) {
+        calendarWrap.addEventListener('mouseleave', () => {
+          calendarTooltip.classList.remove('visible');
+        });
+      }
+    }
+
+    // --------------------------------------------------------
+    // ORGANIC CENTER-OUT SPARKLE WAVE ENTRANCE
+    // --------------------------------------------------------
+    function sparkleNoise(col, row) {
+      const n = Math.sin(12.9898 * col + 78.233 * row) * 43758.5453;
+      return (n - Math.floor(n) - 0.5) * 2.5;
+    }
+
+    function contributionSparkleFrame(progress, level) {
+      const a = Math.min(1, Math.max(0, progress));
+      let scale = 1;
+      let alpha = 1;
+      if (a < 0.13) {
+        const t = a / 0.13;
+        scale = 0.82 - 0.09 * t;
+        alpha = 0.25 + 0.75 * t;
+      } else if (a < 0.35) {
+        const peak = level === 0 ? 1.06 : 1.18;
+        scale = 0.73 + (peak - 0.73) * ((a - 0.13) / 0.22);
+      } else if (a < 0.74) {
+        const peak = level === 0 ? 1.06 : 1.18;
+        scale = peak + ((a - 0.35) / 0.39) * (0.97 - peak);
+      } else {
+        scale = 0.97 + ((a - 0.74) / 0.26) * 0.03;
+      }
+      let strokeAlpha = 0;
+      if (a >= 0.12 && a <= 0.68) {
+        strokeAlpha = Math.sin(((a - 0.12) / 0.56) * Math.PI) * (level === 0 ? 0.16 : 0.53);
+      }
+      return { scale, alpha, sparkleFill: a < 0.42, strokeAlpha };
+    }
+
+    let sparkleTriggered = false;
+    function triggerSparkleEntrance() {
+      if (sparkleTriggered) return;
+      const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduceMotion) {
+        calendarGrid.classList.add('is-settled');
+        return;
+      }
+
+      function startWave() {
+        if (sparkleTriggered) return;
+        sparkleTriggered = true;
+        const cells = Array.from(calendarGrid.querySelectorAll('.gh-cell:not([data-future="true"])'));
+        if (!cells.length) {
+          calendarGrid.classList.add('is-settled');
+          return;
+        }
+
+        const gridBox = calendarGrid.getBoundingClientRect();
+        const cx = gridBox.width / 2;
+        const cy = gridBox.height / 2;
+        const isDark = document.documentElement.classList.contains('dark');
+
+        const targets = cells.map(cell => {
+          const box = cell.getBoundingClientRect();
+          const x = box.left - gridBox.left + box.width / 2;
+          const y = box.top - gridBox.top + box.height / 2;
+          const level = parseInt(cell.getAttribute('data-level') || '0', 10);
+          const col = Math.round(x / 14);
+          const row = Math.round(y / 14);
+          const dx = (x - cx) / 14;
+          const dy = ((y - cy) / 14) * 1.85;
+          const angle = Math.atan2(dy, dx);
+          const wobble = 1.2 * Math.sin(3 * angle) + 0.65 * Math.cos(5 * angle);
+          const distance = Math.max(0, Math.hypot(dx, dy) + wobble + sparkleNoise(col, row));
+          return { cell, level, distance, done: false };
+        });
+
+        const maxDist = Math.max(1, ...targets.map(t => t.distance));
+        targets.forEach(t => {
+          t.delay = Math.round(1170 * Math.pow(t.distance / maxDist, 0.86));
+        });
+
+        const startedAt = performance.now();
+
+        function tick(now) {
+          const elapsed = Math.max(0, now - startedAt);
+          for (let i = 0; i < targets.length; i++) {
+            const t = targets[i];
+            if (t.done) continue;
+            const local = elapsed - t.delay;
+            if (local < 0) continue;
+            if (local >= 600) {
+              t.done = true;
+              t.cell.style.removeProperty('opacity');
+              t.cell.style.removeProperty('transform');
+              t.cell.style.removeProperty('background-color');
+              t.cell.style.removeProperty('box-shadow');
+              t.cell.style.removeProperty('z-index');
+              t.cell.classList.add('is-sparkle-done');
+              continue;
+            }
+            const frame = contributionSparkleFrame(local / 600, t.level);
+            const style = t.cell.style;
+            style.opacity = String(frame.alpha);
+            style.transform = `scale(${frame.scale})`;
+            if (frame.sparkleFill) {
+              style.backgroundColor = isDark
+                ? (t.level === 0 ? '#4c0519' : '#fecdd3')
+                : (t.level === 0 ? '#fecdd3' : '#fb7185');
+            } else {
+              style.removeProperty('background-color');
+            }
+            if (frame.strokeAlpha > 0) {
+              const stroke = isDark
+                ? (t.level === 0 ? 'rgba(136, 19, 55, ' : 'rgba(254, 205, 211, ')
+                : (t.level === 0 ? 'rgba(254, 205, 211, ' : 'rgba(251, 113, 133, ');
+              style.boxShadow = `0 0 0 1.2px ${stroke}${frame.strokeAlpha.toFixed(2)})`;
+            } else {
+              style.removeProperty('box-shadow');
+            }
+            if (frame.scale > 1) {
+              style.zIndex = '5';
+            } else {
+              style.removeProperty('z-index');
+            }
+          }
+
+          if (elapsed >= 1770) {
+            calendarGrid.classList.add('is-settled');
+            targets.forEach(t => {
+              t.cell.style.removeProperty('opacity');
+              t.cell.style.removeProperty('transform');
+              t.cell.style.removeProperty('background-color');
+              t.cell.style.removeProperty('box-shadow');
+              t.cell.style.removeProperty('z-index');
+              t.cell.classList.add('is-sparkle-done');
+            });
+          } else {
+            window.requestAnimationFrame(tick);
+          }
+        }
+
+        window.requestAnimationFrame(tick);
+      }
+
+      if (typeof IntersectionObserver === 'function') {
+        const observer = new IntersectionObserver((entries) => {
+          if (entries[0] && entries[0].isIntersecting) {
+            startWave();
+            observer.disconnect();
+          }
+        }, { threshold: 0.1 });
+        observer.observe(calendarGrid);
+      } else {
+        startWave();
+      }
     }
 
     function renderCalendar(startDate, counts) {
@@ -820,6 +1052,11 @@ document.addEventListener('DOMContentLoaded', () => {
       calendarGrid.setAttribute('aria-label', `GitHub contribution activity: ${formattedStart} through ${formattedEnd}`);
       if (ghTotalCount) ghTotalCount.textContent = totalContributions.toLocaleString();
       setupCalendarTooltips();
+      triggerSparkleEntrance();
+
+      if (calendarWrap) {
+        calendarWrap.scrollLeft = calendarWrap.scrollWidth;
+      }
     }
 
     // Initial render with authentic fallback snapshot.
