@@ -1,0 +1,10 @@
+{
+  "failOn": "medium",
+  "enableSecrets": true,
+  "enableProse": true,
+  "ignorePaths": [
+    "public/**",
+    "node_modules/**"
+  ],
+  "ignoreRules": []
+}

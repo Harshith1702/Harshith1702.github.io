@@ -1,3 +1,16 @@
+
+:root {
+  --fx-crimson-deep: #5a0d12;
+  --fx-crimson-dark: #2a0508;
+  --fx-bg-dark: #120304;
+  --fx-bg-void: #050102;
+  --fx-white-hot: #fff6f0;
+  --fx-ember: #ff8468;
+  --fx-spark: #ffdad6;
+  --fx-red: #da2828;
+  --fx-blood: #7a121a;
+}
+
 /* ============================================================
    reveal-fx.css
    1. Theme switch animations (eclipse to dark, blinds to light)
@@ -96,7 +109,7 @@ html.fx-storm-active, body.fx-storm-active {
   height: 100vh;
   height: 100dvh;
   min-height: -webkit-fill-available;
-  z-index: 10000;
+  z-index: 70;
   pointer-events: none;
   overflow: hidden;
   opacity: 1;
@@ -112,10 +125,10 @@ html.fx-storm-active, body.fx-storm-active {
   position: absolute;
   inset: 0;
   opacity: 1;
-  background-color: #050102;
+  background-color: var(--fx-bg-void);
   background:
-    radial-gradient(120% 70% at 30% 0%, #5a0d12 0%, rgba(90, 13, 18, 0) 70%),
-    linear-gradient(to bottom, #2a0508 0%, #120304 45%, #050102 100%);
+    radial-gradient(120% 70% at 30% 0%, var(--fx-crimson-deep) 0%, rgba(90, 13, 18, 0) 70%),
+    linear-gradient(to bottom, var(--fx-crimson-dark) 0%, var(--fx-bg-dark) 45%, var(--fx-bg-void) 100%);
   transition: filter 110ms linear;
 }
 
@@ -288,7 +301,7 @@ html.fx-storm-active, body.fx-storm-active {
 .fx-flash {
   position: fixed;
   inset: 0;
-  z-index: 10001;
+  z-index: 80;
   pointer-events: none;
   opacity: 0;
   background: rgba(255, 232, 228, 0.9);

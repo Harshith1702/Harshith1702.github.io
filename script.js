@@ -7,8 +7,14 @@
 document.addEventListener('DOMContentLoaded', () => {
   // Preferences storage with error resilience
   const preferences = {
-    get(key) { try { return localStorage.getItem(key); } catch { return null; } },
-    set(key, value) { try { localStorage.setItem(key, value); } catch {} }
+    get(key) {
+      try { return localStorage.getItem(key); }
+      catch (err) { console.debug('[Prefs] read blocked:', err.message); return null; }
+    },
+    set(key, value) {
+      try { localStorage.setItem(key, value); }
+      catch (err) { console.debug('[Prefs] write blocked:', err.message); }
+    }
   };
 
   // ----------------------------------------------------------
@@ -16,7 +22,8 @@ document.addEventListener('DOMContentLoaded', () => {
   // ----------------------------------------------------------
   const heroVideo = document.getElementById('hero-banner-video');
   if (heroVideo) {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) heroVideo.pause(); else heroVideo.play().catch(() => {});
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) heroVideo.pause();
+    else heroVideo.play().catch((err) => { console.debug('[HeroVideo] autoplay deferred:', err.message); });
   }
 
   // ----------------------------------------------------------
@@ -430,9 +437,12 @@ document.addEventListener('DOMContentLoaded', () => {
       if (avatarZoomImg) {
         avatarZoomImg.classList.add('hidden');
       }
+      if (!avatarZoomVideo.getAttribute('src') && avatarZoomVideo.dataset.src) {
+        avatarZoomVideo.src = avatarZoomVideo.dataset.src;
+      }
       avatarZoomVideo.classList.remove('hidden');
       avatarZoomVideo.currentTime = 0;
-      avatarZoomVideo.play().catch(() => {});
+      avatarZoomVideo.play().catch((err) => { console.debug('[AvatarVideo] play skipped:', err.message); });
       avatarZoomModal.classList.add('open');
       avatarZoomModal.setAttribute('aria-hidden', 'false');
     }
@@ -671,7 +681,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const visitorWrap = document.getElementById('visitor-counter');
         if (visitorWrap) visitorWrap.hidden = false;
       })
-      .catch(() => {});
+      .catch((err) => { console.debug('[Visitor] counter skipped:', err.message); });
   }
 
   // ----------------------------------------------------------
@@ -1011,24 +1021,29 @@ document.addEventListener('DOMContentLoaded', () => {
       if (ghMonthsHeader) {
         ghMonthsHeader.style.position = 'relative';
         ghMonthsHeader.style.height = '14px';
-        let labels = '';
+        const labelsFrag = document.createDocumentFragment();
         let lastMonth = -1;
         const weeks = Math.ceil(totalDays / 7);
         for (let c = 0; c < weeks; c++) {
           const monday = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + c * 7);
           if (monday.getMonth() !== lastMonth) {
             lastMonth = monday.getMonth();
-            labels += `<span style="position:absolute;left:${(c / weeks * 100).toFixed(2)}%">${monthNames[lastMonth]}</span>`;
+            const span = document.createElement('span');
+            span.style.position = 'absolute';
+            span.style.left = `${(c / weeks * 100).toFixed(2)}%`;
+            span.textContent = monthNames[lastMonth];
+            labelsFrag.appendChild(span);
           }
         }
-        ghMonthsHeader.innerHTML = labels;
+        ghMonthsHeader.replaceChildren(labelsFrag);
       }
 
-      let calendarHtml = '';
+      const gridFrag = document.createDocumentFragment();
       let totalContributions = 0;
       const weeks = Math.ceil(totalDays / 7);
       for (let c = 0; c < weeks; c++) {
-        calendarHtml += '<div class="gh-col">';
+        const col = document.createElement('div');
+        col.className = 'gh-col';
         for (let r = 0; r < 7; r++) {
           const idx = c * 7 + r;
           const cellDate = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + idx);
@@ -1043,12 +1058,19 @@ document.addEventListener('DOMContentLoaded', () => {
           const d = String(cellDate.getDate()).padStart(2, '0');
           const dateStr = `${y}-${m}-${d}`;
           const lvl = isFuture ? 0 : getLevel(cnt);
-          const futureAttr = isFuture ? ' data-future="true"' : '';
-          calendarHtml += `<div class="gh-cell" data-level="${lvl}" data-count="${cnt}" data-date="${dateStr}"${futureAttr}></div>`;
+          const cell = document.createElement('div');
+          cell.className = 'gh-cell';
+          cell.dataset.level = String(lvl);
+          cell.dataset.count = String(cnt);
+          cell.dataset.date = dateStr;
+          if (isFuture) {
+            cell.dataset.future = 'true';
+          }
+          col.appendChild(cell);
         }
-        calendarHtml += '</div>';
+        gridFrag.appendChild(col);
       }
-      calendarGrid.innerHTML = calendarHtml;
+      calendarGrid.replaceChildren(gridFrag);
       calendarGrid.setAttribute('aria-label', `GitHub contribution activity: ${formattedStart} through ${formattedEnd}`);
       if (ghTotalCount) ghTotalCount.textContent = totalContributions.toLocaleString();
       setupCalendarTooltips();

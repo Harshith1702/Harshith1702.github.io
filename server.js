@@ -2,6 +2,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const zlib = require('node:zlib');
 const { securityHeaders } = require('./security');
 const ROOT = __dirname;
 const DB_FILE = path.resolve(process.env.VISITORS_DB_PATH || path.join(ROOT, 'data', 'visitors.json'));
@@ -132,10 +133,13 @@ async function handleGitHubContributions(req, res) {
 }
 const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.js': 'application/javascript; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg',
-  '.jpeg': 'image/jpeg', '.svg': 'image/svg+xml', '.mp4': 'video/mp4', '.ico': 'image/x-icon',
+  '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.avif': 'image/avif',
+  '.svg': 'image/svg+xml', '.mp4': 'video/mp4', '.ico': 'image/x-icon',
   '.ttf': 'font/ttf', '.otf': 'font/otf', '.woff': 'font/woff', '.woff2': 'font/woff2',
   '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml; charset=utf-8',
   '.webmanifest': 'application/manifest+json; charset=utf-8' };
+const COMPRESSIBLE = new Set(['.html', '.css', '.js', '.svg', '.txt', '.xml', '.webmanifest']);
+const staticCache = new Map();
 const PROJECT_IDS = ['grindlens', 'rocketchat', 'openchat', 'discord', 'midnight', 'deadpacket', 'nptel', 'socialgraph', 'tracker'];
 const PUBLIC_FILES = new Set(['index.html', '404.html', 'privacy.html', 'robots.txt', 'sitemap.xml', 'site.webmanifest', 'style.css', 'portfolio.css', 'reveal-fx.css', 'script.js', 'reveal-fx.js', 'theme.js', 'project-page.js', 'favicon.ico', 'llms.txt',
   'projects/index.html', 'experience/index.html', 'opensource/index.html',
@@ -201,8 +205,57 @@ function requestHandler(req, res) {
     if (error || !real.startsWith(ROOT + path.sep)) return notFound(req, res);
     fs.stat(real, (err, stat) => {
       if (err || !stat.isFile()) return notFound(req, res);
-      res.writeHead(200, { 'Content-Type': MIME[ext], 'Content-Length': stat.size,
-        'Cache-Control': ['.html', '.js', '.css'].includes(ext) ? 'no-cache' : 'public, max-age=86400' });
+      const cacheControl = ext === '.html'
+        ? 'no-cache'
+        : ['.css', '.js'].includes(ext)
+          ? 'public, max-age=3600, must-revalidate'
+          : 'public, max-age=2592000, stale-while-revalidate=86400';
+      const etag = `"${stat.size.toString(16)}-${Math.floor(stat.mtimeMs).toString(16)}"`;
+
+      if (req.headers['if-none-match'] === etag) {
+        res.writeHead(304, { 'ETag': etag, 'Cache-Control': cacheControl, 'Vary': 'Accept-Encoding' });
+        return res.end();
+      }
+
+      if (COMPRESSIBLE.has(ext) && stat.size <= 512 * 1024) {
+        let entry = staticCache.get(real);
+        if (!entry || entry.mtimeMs !== stat.mtimeMs || entry.size !== stat.size) {
+          try {
+            const raw = fs.readFileSync(real);
+            entry = {
+              mtimeMs: stat.mtimeMs,
+              size: stat.size,
+              raw,
+              br: zlib.brotliCompressSync(raw, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 5 } }),
+              gzip: zlib.gzipSync(raw, { level: 6 })
+            };
+            staticCache.set(real, entry);
+          } catch (readErr) {
+            console.warn('[Static] Cache read skipped:', readErr.message);
+            return notFound(req, res);
+          }
+        }
+        const ae = req.headers['accept-encoding'] || '';
+        const enc = /\bbr\b/i.test(ae) ? 'br' : /\bgzip\b/i.test(ae) ? 'gzip' : null;
+        const body = enc === 'br' ? entry.br : enc === 'gzip' ? entry.gzip : entry.raw;
+        const headers = {
+          'Content-Type': MIME[ext],
+          'Content-Length': body.length,
+          'ETag': etag,
+          'Cache-Control': cacheControl,
+          'Vary': 'Accept-Encoding'
+        };
+        if (enc) headers['Content-Encoding'] = enc;
+        res.writeHead(200, headers);
+        return res.end(req.method === 'HEAD' ? undefined : body);
+      }
+
+      res.writeHead(200, {
+        'Content-Type': MIME[ext],
+        'Content-Length': stat.size,
+        'ETag': etag,
+        'Cache-Control': cacheControl
+      });
       if (req.method === 'HEAD') return res.end();
       const stream = fs.createReadStream(real);
       stream.on('error', () => res.destroy());

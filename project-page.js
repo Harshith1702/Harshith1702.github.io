@@ -4,7 +4,7 @@ document.getElementById('project-theme-toggle')?.addEventListener('click', () =>
   root.classList.toggle('dark', theme === 'dark');
   root.classList.toggle('light', theme === 'light');
   root.style.colorScheme = theme;
-  try { localStorage.setItem('theme', theme); } catch {}
+  try { localStorage.setItem('theme', theme); } catch (err) { console.debug('[Project] storage blocked:', err.message); }
 });
 
 // Use clean URLs on web servers while preserving static HTML local file compatibility
@@ -18,8 +18,11 @@ if (window.location.protocol.startsWith('http')) {
 // Anonymous first-party visit telemetry (strictly first-party, zero third-party tracking)
 if (window.location.protocol.startsWith('http') && navigator.doNotTrack !== '1' && !/(?:github\.io|vercel\.app)$/.test(window.location.hostname)) {
   try {
-    fetch('/api/visit', { method: 'POST', credentials: 'same-origin', signal: AbortSignal.timeout(6000) }).catch(() => {});
-  } catch (e) {}
+    fetch('/api/visit', { method: 'POST', credentials: 'same-origin', signal: AbortSignal.timeout(6000) })
+      .catch((err) => { console.debug('[Visit] telemetry skipped:', err.message); });
+  } catch (err) {
+    console.debug('[Visit] fetch unavailable:', err.message);
+  }
 }
 
 // 404 Diagnostic tracer & Navigation resilience
@@ -31,7 +34,9 @@ if (window.location.protocol.startsWith('http') && navigator.doNotTrack !== '1' 
       if (p && p !== '/404.html' && p !== '/404') {
         badPathEl.textContent = ' ' + p;
       }
-    } catch (e) {}
+    } catch (err) {
+      console.debug('[404] path read failed:', err.message);
+    }
   }
 
   if (document.querySelector('.diagnostic-panel')) {
