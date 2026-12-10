@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>Writing / Harshith Padakanti</title>
+  <meta name="description" content="Notes, build logs, and essays by Harshith Padakanti."/>
+  <link href="https://fonts.googleapis.com" rel="preconnect"/>
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+  <link id="gfonts-css" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet" media="print"/>
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/></noscript>
+  <link href="../img/favicon-16x16.png" rel="icon" sizes="16x16" type="image/png"/>
+  <link href="../img/favicon-32x32.png" rel="icon" sizes="32x32" type="image/png"/>
+  <link href="../favicon.ico" rel="icon" type="image/x-icon"/>
+  <link href="../style.css?v=65" rel="stylesheet"/>
+  <link href="../portfolio.css?v=64" rel="stylesheet"/>
+  <link href="blog.css?v=1" rel="stylesheet"/>
+  <script src="../theme.js"></script>
+  <script defer src="../project-page.js"></script>
+  <script defer src="blog.js?v=1"></script>
+</head>
+<body class="project-detail-body">
+  <header class="case-nav">
+    <a class="case-back" href="../index.html"><span aria-hidden="true">&larr;</span> Home</a>
+    <a class="case-signature" href="../index.html">Harshith P.</a>
+    <button aria-label="Switch color theme" id="project-theme-toggle" type="button">
+      <svg aria-hidden="true" class="dark:hidden" fill="none" height="15" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" width="15">
+        <path d="M20.5 13a8.5 8.5 0 1 1-9.5-9.5 7 7 0 0 0 9.5 9.5Z"></path>
+      </svg>
+      <svg aria-hidden="true" class="hidden dark:block" fill="none" height="15" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" viewBox="0 0 24 24" width="15">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+      </svg>
+    </button>
+  </header>
+
+  <main class="blog-shell">
+    <header class="blog-header">
+      <p class="blog-kicker">Writing &amp; build logs</p>
+      <h1 class="blog-title">Notes from the desk</h1>
+      <p class="blog-subtitle">Engineering notes, product experiments, and things I figured out while shipping.</p>
+    </header>
+
+    <div class="blog-controls">
+      <input id="blog-search-input" type="search" class="blog-search" placeholder="Search posts..." aria-label="Search blog posts"/>
+      <div id="blog-tag-filter" class="blog-tag-filter"></div>
+    </div>
+
+    <div id="blog-posts-container" class="blog-list"></div>
+  </main>
+</body>
+</html>

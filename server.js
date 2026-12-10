@@ -132,18 +132,155 @@ async function handleGitHubContributions(req, res) {
   }
 }
 const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
-  '.js': 'application/javascript; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg',
+  '.js': 'application/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8',
+  '.png': 'image/png', '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.avif': 'image/avif',
   '.svg': 'image/svg+xml', '.mp4': 'video/mp4', '.ico': 'image/x-icon',
   '.ttf': 'font/ttf', '.otf': 'font/otf', '.woff': 'font/woff', '.woff2': 'font/woff2',
   '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml; charset=utf-8',
   '.webmanifest': 'application/manifest+json; charset=utf-8' };
-const COMPRESSIBLE = new Set(['.html', '.css', '.js', '.svg', '.txt', '.xml', '.webmanifest']);
+const COMPRESSIBLE = new Set(['.html', '.css', '.js', '.json', '.svg', '.txt', '.xml', '.webmanifest']);
 const staticCache = new Map();
 const PROJECT_IDS = ['grindlens', 'rocketchat', 'openchat', 'discord', 'midnight', 'deadpacket', 'nptel', 'socialgraph', 'tracker'];
-const PUBLIC_FILES = new Set(['index.html', '404.html', 'privacy.html', 'robots.txt', 'sitemap.xml', 'site.webmanifest', 'style.css', 'portfolio.css', 'reveal-fx.css', 'script.js', 'reveal-fx.js', 'theme.js', 'project-page.js', 'favicon.ico', 'llms.txt',
+const PUBLIC_FILES = new Set(['index.html', '404.html', 'privacy.html', 'robots.txt', 'sitemap.xml', 'site.webmanifest', 'site-content.json', 'style.css', 'portfolio.css', 'reveal-fx.css', 'script.js', 'reveal-fx.js', 'theme.js', 'project-page.js', 'favicon.ico', 'llms.txt',
   'projects/index.html', 'experience/index.html', 'opensource/index.html',
+  'owner/index.html', 'owner/owner.css', 'owner/owner.js',
+  'blog/index.html', 'blog/post.html', 'blog/blog.css', 'blog/blog.js',
   ...PROJECT_IDS.map(id => `projects/${id}.html`)]);
+
+const CONTENT_FILE = path.resolve(process.env.SITE_CONTENT_PATH || path.join(ROOT, 'site-content.json'));
+
+function readJsonBody(req, maxBytes = 6 * 1024 * 1024) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    let size = 0;
+    req.on('data', chunk => {
+      size += chunk.length;
+      if (size > maxBytes) {
+        reject(new Error('Payload too large'));
+        req.destroy();
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on('end', () => {
+      try {
+        resolve(JSON.parse(Buffer.concat(chunks).toString('utf8')));
+      } catch {
+        reject(new Error('Invalid JSON'));
+      }
+    });
+    req.on('error', reject);
+  });
+}
+
+function verifyOwnerPasscode(passcode, ownerAuth) {
+  if (typeof passcode !== 'string' || !passcode) return false;
+  if (process.env.OWNER_CODE) {
+    const a = Buffer.from(passcode, 'utf8');
+    const b = Buffer.from(process.env.OWNER_CODE, 'utf8');
+    return a.length === b.length && crypto.timingSafeEqual(a, b);
+  }
+  if (!ownerAuth || !ownerAuth.saltHex || !ownerAuth.hashHex) return false;
+  const iterations = Number(ownerAuth.pbkdf2Iterations) || 100000;
+  const derived = crypto.pbkdf2Sync(passcode, Buffer.from(ownerAuth.saltHex, 'hex'), iterations, 32, 'sha256');
+  const expected = Buffer.from(ownerAuth.hashHex, 'hex');
+  return derived.length === expected.length && crypto.timingSafeEqual(derived, expected);
+}
+
+async function handleOwnerApi(req, res, pathname) {
+  if (req.method !== 'POST') {
+    res.setHeader('Allow', 'POST');
+    return json(res, 405, { success: false, error: 'Method not allowed' });
+  }
+  if (req.headers['sec-fetch-site'] === 'cross-site') return json(res, 403, { success: false });
+  if (req.headers.origin) {
+    try {
+      const origin = new URL(req.headers.origin);
+      if (!['http:', 'https:'].includes(origin.protocol) || origin.host !== req.headers.host) throw new Error('Invalid origin');
+    } catch { return json(res, 403, { success: false }); }
+  }
+  if (rateLimited(req)) {
+    res.setHeader('Retry-After', '60');
+    return json(res, 429, { success: false, error: 'Too many requests' });
+  }
+  if (process.env.VERCEL) {
+    return json(res, 503, { success: false, error: 'Use GitHub publish mode on serverless deployments' });
+  }
+
+  let body;
+  try {
+    body = await readJsonBody(req);
+  } catch (err) {
+    return json(res, 400, { success: false, error: err.message });
+  }
+
+  let currentContent;
+  try {
+    currentContent = JSON.parse(fs.readFileSync(CONTENT_FILE, 'utf8'));
+  } catch (err) {
+    return json(res, 500, { success: false, error: 'Content store unreadable' });
+  }
+
+  if (!verifyOwnerPasscode(body.passcode, currentContent.ownerAuth)) {
+    return json(res, 401, { success: false, error: 'Invalid passcode' });
+  }
+
+  if (pathname === '/api/owner/verify') {
+    return json(res, 200, { success: true });
+  }
+
+  if (pathname === '/api/owner/content') {
+    const next = body.content;
+    if (!next || typeof next !== 'object' || !next.profile || !Array.isArray(next.projects) || !Array.isArray(next.blogs)) {
+      return json(res, 400, { success: false, error: 'Invalid site content schema' });
+    }
+    const merged = {
+      ownerAuth: next.ownerAuth && next.ownerAuth.hashHex ? next.ownerAuth : currentContent.ownerAuth,
+      profile: next.profile,
+      skills: Array.isArray(next.skills) ? next.skills : currentContent.skills,
+      experience: Array.isArray(next.experience) ? next.experience : currentContent.experience,
+      projects: next.projects,
+      blogs: next.blogs
+    };
+    const serialized = JSON.stringify(merged, null, 2) + '\n';
+    const tmp = `${CONTENT_FILE}.${process.pid}.tmp`;
+    fs.writeFileSync(tmp, serialized, 'utf8');
+    fs.renameSync(tmp, CONTENT_FILE);
+    const pubCopy = path.join(ROOT, 'public', 'site-content.json');
+    if (fs.existsSync(path.dirname(pubCopy))) {
+      fs.writeFileSync(pubCopy, serialized, 'utf8');
+    }
+    staticCache.delete(CONTENT_FILE);
+    return json(res, 200, { success: true });
+  }
+
+  if (pathname === '/api/owner/upload') {
+    const rawName = String(body.filename || 'upload.webp');
+    const cleanName = path.basename(rawName).replace(/[^a-zA-Z0-9._-]/g, '-').toLowerCase();
+    const ext = path.extname(cleanName);
+    if (!['.png', '.jpg', '.jpeg', '.webp', '.gif'].includes(ext)) {
+      return json(res, 400, { success: false, error: 'Unsupported image format' });
+    }
+    const base64Data = String(body.base64 || '');
+    if (!base64Data || base64Data.length > 5.5 * 1024 * 1024) {
+      return json(res, 400, { success: false, error: 'Image too large or empty' });
+    }
+    const uploadDir = path.join(ROOT, 'img', 'uploads');
+    fs.mkdirSync(uploadDir, { recursive: true });
+    const stamped = `${Date.now()}-${cleanName}`;
+    const dest = path.join(uploadDir, stamped);
+    fs.writeFileSync(dest, Buffer.from(base64Data, 'base64'));
+    const pubUploadDir = path.join(ROOT, 'public', 'img', 'uploads');
+    if (fs.existsSync(path.join(ROOT, 'public'))) {
+      fs.mkdirSync(pubUploadDir, { recursive: true });
+      fs.copyFileSync(dest, path.join(pubUploadDir, stamped));
+    }
+    return json(res, 200, { success: true, path: `img/uploads/${stamped}` });
+  }
+
+  return json(res, 404, { success: false, error: 'Unknown owner endpoint' });
+}
 // Unknown, private, and malformed paths all show the same designed 404 page.
 function notFound(req, res) {
   fs.readFile(path.join(ROOT, '404.html'), (error, body) => {
@@ -170,12 +307,21 @@ function requestHandler(req, res) {
     });
     return;
   }
+  if (pathname.startsWith('/api/owner/')) {
+    handleOwnerApi(req, res, pathname).catch(err => {
+      console.error('[Owner API]', err.message);
+      try { json(res, 500, { success: false, error: 'Internal error' }); } catch { /* response ended */ }
+    });
+    return;
+  }
   if (pathname === '/api/health' && req.method === 'GET') return json(res, 200, { status: 'ok' });
   if (!['GET', 'HEAD'].includes(req.method)) {
     res.setHeader('Allow', 'GET, HEAD');
     res.writeHead(405); return res.end('Method not allowed');
   }
   let relative = pathname === '/' ? 'index.html' : pathname.slice(1);
+  if (['owner', 'owner/'].includes(relative)) relative = 'owner/index.html';
+  if (['blog', 'blog/'].includes(relative)) relative = 'blog/index.html';
   if (['growth', 'growth/'].includes(relative)) {
     res.writeHead(302, { 'Location': '/#growth' });
     return res.end();
@@ -205,7 +351,7 @@ function requestHandler(req, res) {
     if (error || !real.startsWith(ROOT + path.sep)) return notFound(req, res);
     fs.stat(real, (err, stat) => {
       if (err || !stat.isFile()) return notFound(req, res);
-      const cacheControl = ext === '.html'
+      const cacheControl = ext === '.html' || relative === 'site-content.json'
         ? 'no-cache'
         : ['.css', '.js'].includes(ext)
           ? 'public, max-age=3600, must-revalidate'
