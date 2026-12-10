@@ -1,0 +1,186 @@
+{
+  "ownerAuth": {
+    "saltHex": "712e69365416c8b3eb8aa7acb0b32c3b",
+    "pbkdf2Iterations": 100000,
+    "hashHex": "0f80bfb874e73a535e8acfc134cfa20757665765109b5f6d4c776a192b598dc7"
+  },
+  "profile": {
+    "name": "Harshith Padakanti",
+    "subtitle": "19, full-stack developer, OSS & distribution",
+    "bio": "I build tools for problems I run into, ship products like GrindLens, and figure out organic distribution through storytelling, writing, and growth experiments. Also contributing to open source (Rocket.Chat) and sharing the build process in public.",
+    "email": "harshith.dev.work@gmail.com",
+    "avatarPoster": "img/about_harshith.webp",
+    "avatarVideo": "video/avatar_loop.mp4",
+    "avatarImage": "",
+    "bannerPoster": "img/banner_ocean_moon.webp",
+    "bannerVideo": "video/banner_ocean_moon.mp4",
+    "bannerImage": "",
+    "quote": "\"I'm not crazy, I'm just not you!\"",
+    "quoteAuthor": "~some 50y/o unc"
+  },
+  "skills": [
+    { "domain": "Languages", "items": "TypeScript, JavaScript, Python, C, SQL" },
+    { "domain": "Frontend", "items": "React, Next.js, Tailwind CSS" },
+    { "domain": "Backend", "items": "Node.js, Express, Socket.IO, REST APIs" },
+    { "domain": "Databases", "items": "PostgreSQL, MySQL, SQLite" },
+    { "domain": "Tools", "items": "Git, GitHub Actions, Linux, Docker" },
+    { "domain": "Marketing", "items": "Storytelling, content writing, organic distribution (Reddit, X, LinkedIn)" }
+  ],
+  "experience": [
+    {
+      "id": "grindlens",
+      "org": "GrindLens",
+      "role": "Founder & Developer",
+      "period": "Launched August 19",
+      "location": "Product development",
+      "logo": "img/grindlens_logo.png",
+      "summary": "I build and maintain GrindLens, from submission tracking to the practice dashboard. Built with Next.js, TypeScript, and PostgreSQL.",
+      "metrics": [
+        { "value": "567", "label": "Signups" },
+        { "value": "190+", "label": "Recurring users" },
+        { "value": "Aug 19", "label": "Launched" }
+      ],
+      "asOf": "As of October 1. Recurring users counted in the preceding week.",
+      "links": [
+        { "label": "Website", "url": "https://grindlens.dev" },
+        { "label": "@grindlensdev", "url": "https://x.com/grindlensdev" },
+        { "label": "LinkedIn", "url": "https://www.linkedin.com/company/grindlens" }
+      ]
+    },
+    {
+      "id": "rocketchat",
+      "org": "Rocket.Chat",
+      "role": "Open Source Contributor",
+      "period": "Mar - Apr 2026",
+      "location": "Remote",
+      "logo": "img/logos/rocket-chat.png",
+      "summary": "Contributed parser fixes and tests in TypeScript. My three original PRs were closed and consolidated by maintainer ggazzo into PR #39853. The individual changes are listed under Open Source.",
+      "metrics": [
+        { "value": "3", "label": "Original PRs" },
+        { "value": "PR #39853", "label": "Maintainer PR" },
+        { "value": "TypeScript", "label": "Parser" }
+      ],
+      "asOf": "",
+      "links": [
+        { "label": "PR #39853", "url": "https://github.com/RocketChat/Rocket.Chat/pull/39853" },
+        { "label": "PR #39455 (closed)", "url": "https://github.com/RocketChat/Rocket.Chat/pull/39455" },
+        { "label": "PR #39737 (closed)", "url": "https://github.com/RocketChat/Rocket.Chat/pull/39737" },
+        { "label": "PR #39733 (closed)", "url": "https://github.com/RocketChat/Rocket.Chat/pull/39733" }
+      ]
+    },
+    {
+      "id": "nsoc",
+      "org": "Nexus Spring of Code (NSoC 2026)",
+      "role": "Open Source Contributor",
+      "period": "2026",
+      "location": "Remote",
+      "logo": "img/logos/nsoc-light.png",
+      "summary": "Selected contributor for NSoC 2026, working across JavaScript and TypeScript open source repositories.",
+      "metrics": [
+        { "value": "Rank 70 / 988", "label": "Nationwide" },
+        { "value": "30+", "label": "Merged PRs" }
+      ],
+      "asOf": "",
+      "links": []
+    }
+  ],
+  "projects": [
+    {
+      "id": "grindlens",
+      "title": "GrindLens",
+      "badge": "Web app",
+      "description": "Tracks LeetCode submissions, highlights patterns to practice, and schedules revision. Includes community-reported company questions, filtered by company, topic, and difficulty.",
+      "detailUrl": "projects/grindlens.html",
+      "liveUrl": "https://grindlens.dev",
+      "githubUrl": "",
+      "image": "img/grindlens_banner.png",
+      "stack": ["Next.js", "TypeScript", "PostgreSQL"],
+      "featured": true
+    },
+    {
+      "id": "openchat",
+      "title": "RTRP Chat Rooms (Open Chat)",
+      "badge": "Live demo",
+      "description": "Real-time chat with no database, up to 100 users per room, and cleanup on disconnect.",
+      "detailUrl": "projects/openchat.html",
+      "liveUrl": "https://open-chat-application-ubti.onrender.com",
+      "githubUrl": "https://github.com/Harshith1702/Open_Chat_Application",
+      "image": "img/rtrp_chat_rooms.png",
+      "stack": ["Node.js", "Express", "Socket.IO", "JavaScript"],
+      "featured": true
+    },
+    {
+      "id": "discord",
+      "title": "LeetCode Discord Reporter",
+      "badge": "Discord Bot",
+      "description": "Posts accepted LeetCode submissions to Discord each night at 10:15 PM IST.",
+      "detailUrl": "projects/discord.html",
+      "liveUrl": "",
+      "githubUrl": "https://github.com/Harshith1702/leetcode-discord-reporter",
+      "image": "img/discord_reporter.png",
+      "stack": ["Python", "GitHub Actions"],
+      "featured": true
+    },
+    {
+      "id": "socialgraph",
+      "title": "Social Follower Graph (C)",
+      "badge": "C / Graphs",
+      "description": "A console follower system with follow and unfollow operations, mutual-follow suggestions, and file persistence.",
+      "detailUrl": "projects/socialgraph.html",
+      "liveUrl": "",
+      "githubUrl": "https://github.com/Harshith1702/Social_Media_Follower_System_C",
+      "image": "",
+      "stack": ["C", "Arrays", "File I/O"],
+      "featured": true
+    },
+    {
+      "id": "midnight",
+      "title": "Midnight Network",
+      "badge": "Monitor",
+      "description": "An HTTP service monitor that stores checks in SQLite and tracks incidents from failure through recovery.",
+      "detailUrl": "projects/midnight.html",
+      "liveUrl": "https://midnight-network-8m4w.onrender.com/",
+      "githubUrl": "https://github.com/Harshith1702/midnight-network",
+      "image": "",
+      "stack": ["Python", "Flask", "SQLite", "Docker"],
+      "featured": false
+    },
+    {
+      "id": "nptel",
+      "title": "NPTEL IoT Study Dashboard",
+      "badge": "Study tool",
+      "description": "An assignment-practice dashboard for NPTEL Introduction to IoT, with immediate answer feedback and original assignment PDFs.",
+      "detailUrl": "projects/nptel.html",
+      "liveUrl": "https://nptel-iot.vercel.app",
+      "githubUrl": "https://github.com/Harshith1702/nptel-iot",
+      "image": "",
+      "stack": ["React", "TypeScript", "Vite", "Tailwind CSS"],
+      "featured": false
+    },
+    {
+      "id": "deadpacket",
+      "title": "Dead Packet Detective",
+      "badge": "Network tool",
+      "description": "A network-forensics workbench that collects DNS, ping, TCP handshake, and route evidence for a hostname or IP.",
+      "detailUrl": "projects/deadpacket.html",
+      "liveUrl": "",
+      "githubUrl": "https://github.com/Harshith1702/dead-packet-detective",
+      "image": "",
+      "stack": ["Python", "Sockets", "HTTP"],
+      "featured": false
+    },
+    {
+      "id": "tracker",
+      "title": "LeetCode Grind Tracker",
+      "badge": "DBMS",
+      "description": "The DBMS project that preceded GrindLens: a submission sync script, MySQL views, a PHP API, and a JavaScript dashboard.",
+      "detailUrl": "projects/tracker.html",
+      "liveUrl": "",
+      "githubUrl": "https://github.com/Harshith1702/leetcode-grind-tracker",
+      "image": "img/tracker_ui.png",
+      "stack": ["Python", "MySQL", "PHP", "JavaScript"],
+      "featured": false
+    }
+  ],
+  "blogs": []
+}

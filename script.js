@@ -601,6 +601,15 @@ document.addEventListener('DOMContentLoaded', () => {
           window.location.href = (inSubdir ? '../index.html' : 'index.html') + '#projects';
         }
         closeCmdk();
+      } else if (action === 'nav-blog') {
+        const blogEl = document.getElementById('blog');
+        if (blogEl) {
+          blogEl.scrollIntoView({ behavior: 'smooth' });
+        } else {
+          const inSubdir = /\/(projects|experience|opensource|blog|owner)\//.test(window.location.pathname);
+          window.location.href = inSubdir ? '../blog/index.html' : 'blog/index.html';
+        }
+        closeCmdk();
       } else if (action === 'email') {
         const address = 'harshith.dev.work@gmail.com';
         (navigator.clipboard ? navigator.clipboard.writeText(address) : Promise.reject()).catch(() => { window.location.href = 'mailto:' + address; });
@@ -687,8 +696,9 @@ document.addEventListener('DOMContentLoaded', () => {
   // ----------------------------------------------------------
   // 8. EXPERIENCE ACCORDION INTERACTION (Default All Collapsed)
   // ----------------------------------------------------------
-  const expItems = document.querySelectorAll('.exp-accordion-item');
-  expItems.forEach(item => {
+  function bindExperienceAccordion(item) {
+    if (!item || item.dataset.accordionBound === '1') return;
+    item.dataset.accordionBound = '1';
     const header = item.querySelector('.exp-item-header');
     const body = item.querySelector('.exp-item-body');
     const chevron = item.querySelector('.exp-chevron');
@@ -715,7 +725,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       });
     }
-  });
+  }
+
+  document.querySelectorAll('.exp-accordion-item').forEach(bindExperienceAccordion);
 
   // ----------------------------------------------------------
   // 9. GITHUB 53-WEEK CONTRIBUTION CALENDAR (Crimson-Red + Sparkle Wave)
@@ -1128,7 +1140,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const indexLinks = document.querySelectorAll('.nav-index-link');
   const floatingIndexTrackedSections = [
     'about', 'growth', 'experience', 'projects', 'activity',
-    'competitive', 'education', 'opensource', 'skills', 'playlist'
+    'competitive', 'education', 'opensource', 'skills', 'playlist', 'blog'
   ];
 
   function setActiveIndex(id) {
@@ -1169,7 +1181,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function updateIndexActive() {
     const atBottom = (window.innerHeight + window.scrollY) >= (document.documentElement.scrollHeight - 60);
     if (atBottom) {
-      setActiveIndex('playlist');
+      setActiveIndex('blog');
       return;
     }
 
@@ -1191,6 +1203,406 @@ document.addEventListener('DOMContentLoaded', () => {
   window.addEventListener('scroll', updateIndexActive, { passive: true });
   window.addEventListener('resize', updateIndexActive, { passive: true });
   updateIndexActive();
+
+  // ----------------------------------------------------------
+  // 11. LIVE CONTENT HYDRATION FROM site-content.json
+  // ----------------------------------------------------------
+  function safeUrl(raw) {
+    const val = String(raw || '').trim();
+    if (!val) return '';
+    if (/^(https?:\/\/|mailto:|\/|img\/|projects\/|blog\/|video\/)/i.test(val)) return val;
+    return '';
+  }
+
+  function makeExternalLink(label, url, className) {
+    const a = document.createElement('a');
+    a.className = className;
+    a.href = url;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.textContent = label + ' ↗';
+    return a;
+  }
+
+  function swapMediaToImage(videoId, newImgSrc, altText, isAvatar) {
+    const videoEl = document.getElementById(videoId);
+    const safeSrc = safeUrl(newImgSrc);
+    if (!videoEl || !safeSrc || !videoEl.parentNode) return;
+    const img = document.createElement('img');
+    img.src = safeSrc;
+    img.alt = altText;
+    img.loading = 'eager';
+    img.decoding = 'async';
+    if (isAvatar) {
+      img.className = 'h-full w-full object-cover cursor-zoom-in';
+      img.id = 'profile-avatar-img';
+    } else {
+      img.className = 'w-full h-full object-cover object-[center_38%] pointer-events-none';
+      img.id = 'hero-banner-img';
+    }
+    videoEl.parentNode.replaceChild(img, videoEl);
+  }
+
+  function applyProfileContent(profile) {
+    if (!profile) return;
+    const nameEl = document.getElementById('profile-name');
+    const subEl = document.getElementById('profile-subtitle');
+    const bioEl = document.getElementById('profile-bio');
+    const emailEl = document.getElementById('home-email-link');
+    const quoteEl = document.getElementById('home-quote-text');
+    const quoteAuthorEl = document.getElementById('home-quote-author');
+
+    if (nameEl && profile.name) nameEl.textContent = profile.name;
+    if (subEl && profile.subtitle) subEl.textContent = profile.subtitle;
+    if (bioEl && profile.bio) bioEl.textContent = profile.bio;
+    if (emailEl && profile.email) emailEl.href = 'mailto:' + profile.email.trim();
+    if (quoteEl && profile.quote) quoteEl.textContent = profile.quote;
+    if (quoteAuthorEl && profile.quoteAuthor) quoteAuthorEl.textContent = profile.quoteAuthor;
+    if (profile.avatarImage) {
+      swapMediaToImage('profile-avatar-video', profile.avatarImage, profile.name || 'Profile avatar', true);
+    }
+    if (profile.bannerImage) {
+      swapMediaToImage('hero-banner-video', profile.bannerImage, 'Portfolio banner', false);
+    }
+  }
+
+  function applySkillsContent(skills) {
+    const dl = document.getElementById('skills-domains-list');
+    if (!dl || !Array.isArray(skills) || !skills.length) return;
+    const rows = skills
+      .filter((row) => row && row.domain && row.items)
+      .map((row) => {
+        const div = document.createElement('div');
+        const dt = document.createElement('dt');
+        dt.textContent = row.domain;
+        const dd = document.createElement('dd');
+        dd.textContent = row.items;
+        div.append(dt, dd);
+        return div;
+      });
+    if (rows.length) dl.replaceChildren(...rows);
+  }
+
+  function buildExperienceNode(item) {
+    const wrap = document.createElement('div');
+    wrap.className = 'exp-accordion-item group';
+    const border = document.createElement('div');
+    border.className = 'exp-item-border';
+    const header = document.createElement('div');
+    header.className = 'exp-item-header flex items-start gap-3.5 py-4 px-2 hover:bg-zinc-50 dark:hover:bg-zinc-900/40 transition-colors rounded-lg cursor-pointer';
+    header.tabIndex = 0;
+    header.setAttribute('role', 'button');
+    header.setAttribute('aria-expanded', 'false');
+
+    const logoFrame = document.createElement('div');
+    logoFrame.className = 'size-10 shrink-0 rounded-[8px] border border-black/10 bg-zinc-50 p-[2px] shadow-sm dark:border-zinc-800 dark:bg-[#111111] flex items-center justify-center font-mono text-xs font-bold text-zinc-700 dark:text-zinc-200';
+    const logoUrl = safeUrl(item.logo);
+    if (logoUrl) {
+      const img = document.createElement('img');
+      img.src = logoUrl;
+      img.alt = item.org || 'Organization';
+      img.className = 'object-contain w-full h-full rounded-[6px]';
+      img.loading = 'lazy';
+      logoFrame.appendChild(img);
+    } else {
+      logoFrame.textContent = (item.org || '?').slice(0, 2).toUpperCase();
+    }
+
+    const meta = document.createElement('div');
+    meta.className = 'flex flex-col min-w-0 flex-1';
+    const orgSpan = document.createElement('span');
+    orgSpan.className = 'text-[15px] font-bold leading-tight text-zinc-900 dark:text-zinc-100 sm:text-[16px]';
+    orgSpan.textContent = item.org || '';
+    const roleSpan = document.createElement('span');
+    roleSpan.className = 'text-[13px] text-zinc-500 dark:text-zinc-400 truncate mt-0.5';
+    roleSpan.textContent = item.role || '';
+    const periodSpan = document.createElement('span');
+    periodSpan.className = 'text-[12px] font-medium text-zinc-700 dark:text-zinc-300 mt-1';
+    periodSpan.textContent = item.period || '';
+    const locSpan = document.createElement('span');
+    locSpan.className = 'text-[12px] text-zinc-400 dark:text-zinc-500 mt-0.5';
+    locSpan.textContent = item.location || '';
+    meta.append(orgSpan, roleSpan, periodSpan, locSpan);
+    header.append(logoFrame, meta);
+
+    const body = document.createElement('div');
+    body.className = 'exp-item-body -mx-4 grid grid-rows-[0fr]';
+    const overflow = document.createElement('div');
+    overflow.className = 'overflow-hidden';
+    const inner = document.createElement('div');
+    inner.className = 'exp-inner-content pb-4 pt-1 px-4 text-[13.5px] text-zinc-600 dark:text-zinc-400';
+
+    if (item.summary) {
+      const summaryP = document.createElement('p');
+      summaryP.className = 'leading-relaxed';
+      summaryP.textContent = item.summary;
+      inner.appendChild(summaryP);
+    }
+    if (Array.isArray(item.links) && item.links.length) {
+      const linksRow = document.createElement('div');
+      linksRow.className = 'flex flex-wrap items-center gap-3 mt-3 text-[12px] font-mono';
+      item.links.forEach((lnk) => {
+        const href = safeUrl(lnk && lnk.url);
+        if (href && lnk.label) {
+          linksRow.appendChild(makeExternalLink(lnk.label, href, 'text-zinc-900 dark:text-zinc-100 underline underline-offset-4'));
+        }
+      });
+      if (linksRow.childNodes.length) inner.appendChild(linksRow);
+    }
+    overflow.appendChild(inner);
+    body.appendChild(overflow);
+    wrap.append(border, header, body);
+    return wrap;
+  }
+
+  function applyExperienceContent(list) {
+    const container = document.getElementById('experience-list');
+    if (!container || !Array.isArray(list) || !list.length) return;
+    const existingByOrg = new Map();
+    Array.from(container.querySelectorAll('.exp-accordion-item')).forEach((el) => {
+      const orgEl = el.querySelector('.exp-item-header .font-bold');
+      if (orgEl) existingByOrg.set((orgEl.textContent || '').trim().toLowerCase(), el);
+    });
+
+    const keepSet = new Set();
+    list.forEach((item) => {
+      if (!item || !item.org) return;
+      const key = item.org.trim().toLowerCase();
+      const existing = existingByOrg.get(key);
+      if (existing) {
+        keepSet.add(existing);
+        const spans = existing.querySelectorAll('.exp-item-header .flex-1 > span, .exp-item-header .flex-1 > div > span');
+        if (spans[0]) spans[0].textContent = item.org;
+        if (spans[1] && item.role) spans[1].textContent = item.role;
+        if (spans[2] && item.period) spans[2].textContent = item.period;
+        if (spans[3] && item.location !== undefined) spans[3].textContent = item.location;
+        const summaryP = existing.querySelector('.exp-inner-content > p.leading-relaxed');
+        if (summaryP && item.summary) summaryP.textContent = item.summary;
+      } else {
+        const node = buildExperienceNode(item);
+        keepSet.add(node);
+        container.appendChild(node);
+        bindExperienceAccordion(node);
+      }
+    });
+
+    existingByOrg.forEach((el) => {
+      if (!keepSet.has(el)) el.remove();
+    });
+  }
+
+  function buildFeaturedProjectCard(proj, indexNum) {
+    const card = document.createElement('div');
+    card.className = 'ash-project-card group';
+    const primaryHref = safeUrl(proj.liveUrl) || safeUrl(proj.githubUrl) || safeUrl(proj.detailUrl) || '#projects';
+
+    const screen = document.createElement('a');
+    screen.className = 'ash-project-screen block';
+    screen.href = primaryHref;
+    if (/^https?:\/\//i.test(primaryHref)) {
+      screen.target = '_blank';
+      screen.rel = 'noopener noreferrer';
+    }
+    const topRow = document.createElement('div');
+    topRow.className = 'flex items-center justify-between z-10';
+    const numSpan = document.createElement('span');
+    numSpan.className = 'text-[11px] font-mono font-medium text-zinc-400';
+    numSpan.textContent = String(indexNum).padStart(2, '0');
+    const badgeSpan = document.createElement('span');
+    badgeSpan.className = 'font-mono text-[10px] px-2 py-0.5 rounded-[3px] border border-black/10 dark:border-white/10 bg-black/[0.02] dark:bg-white/[0.04] text-zinc-600 dark:text-zinc-400';
+    badgeSpan.textContent = proj.badge || 'Project';
+    topRow.append(numSpan, badgeSpan);
+    screen.appendChild(topRow);
+
+    const imgUrl = safeUrl(proj.image);
+    if (imgUrl) {
+      const innerWin = document.createElement('div');
+      innerWin.className = 'ash-inner-window';
+      const img = document.createElement('img');
+      img.src = imgUrl;
+      img.alt = (proj.title || 'Project') + ' preview';
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      innerWin.appendChild(img);
+      screen.appendChild(innerWin);
+    }
+
+    const body = document.createElement('div');
+    body.className = 'mt-3.5 flex flex-col flex-1';
+    const headRow = document.createElement('div');
+    headRow.className = 'flex items-start justify-between gap-2';
+    const h3 = document.createElement('h3');
+    h3.className = 'text-[15px] font-bold text-zinc-900 dark:text-zinc-100 leading-snug';
+    h3.textContent = proj.title || 'Untitled';
+    headRow.appendChild(h3);
+
+    const desc = document.createElement('p');
+    desc.className = 'mt-1.5 text-[13px] text-zinc-500 dark:text-zinc-400 leading-relaxed';
+    desc.textContent = proj.description || '';
+
+    const stackRow = document.createElement('p');
+    stackRow.className = 'mt-2 text-[11px] font-mono text-zinc-400 dark:text-zinc-500';
+    stackRow.textContent = Array.isArray(proj.stack) ? proj.stack.join(' / ') : '';
+
+    body.append(headRow, desc);
+    if (stackRow.textContent) body.appendChild(stackRow);
+
+    const linksRow = document.createElement('div');
+    linksRow.className = 'flex items-center gap-3 mt-2 text-[12px] font-mono';
+    const liveHref = safeUrl(proj.liveUrl);
+    const ghHref = safeUrl(proj.githubUrl);
+    if (liveHref) linksRow.appendChild(makeExternalLink('Website', liveHref, 'text-zinc-900 dark:text-zinc-100 underline'));
+    if (ghHref) linksRow.appendChild(makeExternalLink('GitHub', ghHref, 'text-zinc-500 dark:text-zinc-400 hover:underline'));
+    if (linksRow.childNodes.length) body.appendChild(linksRow);
+
+    card.append(screen, body);
+    return card;
+  }
+
+  function buildAdditionalProjectNode(proj) {
+    const article = document.createElement('article');
+    article.className = 'additional-build';
+    const left = document.createElement('div');
+    const h4 = document.createElement('h4');
+    const primaryHref = safeUrl(proj.liveUrl) || safeUrl(proj.githubUrl) || '#projects';
+    const link = document.createElement('a');
+    link.href = primaryHref;
+    if (/^https?:\/\//i.test(primaryHref)) {
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+    }
+    link.textContent = (proj.title || 'Untitled') + ' ↗';
+    h4.appendChild(link);
+    const p = document.createElement('p');
+    p.textContent = proj.description || '';
+    const stack = document.createElement('p');
+    stack.className = 'build-stack';
+    stack.textContent = Array.isArray(proj.stack) ? proj.stack.join(' / ') : '';
+    left.append(h4, p, stack);
+
+    const links = document.createElement('div');
+    links.className = 'build-links';
+    const liveHref = safeUrl(proj.liveUrl);
+    const ghHref = safeUrl(proj.githubUrl);
+    if (liveHref) links.appendChild(makeExternalLink('Website', liveHref, 'project-action-btn project-action-btn--primary'));
+    if (ghHref) links.appendChild(makeExternalLink('GitHub', ghHref, 'project-action-btn'));
+
+    article.append(left, links);
+    return article;
+  }
+
+  function applyProjectsContent(projects) {
+    const featuredGrid = document.getElementById('projects-grid');
+    const moreContent = document.getElementById('more-builds-content');
+    const moreTitleCount = document.querySelector('#more-builds-title .build-count');
+    if (!featuredGrid || !Array.isArray(projects) || !projects.length) return;
+
+    const existingCards = new Map();
+    const registerCard = (el) => {
+      const heading = el.querySelector('h3, h4');
+      const titleKey = (heading ? heading.textContent : '').replace(/[↗]/g, '').trim().toLowerCase();
+      const detailLink = el.querySelector('a[href^="projects/"]');
+      const hrefKey = detailLink ? detailLink.getAttribute('href') : '';
+      if (hrefKey) existingCards.set(hrefKey, el);
+      if (titleKey) existingCards.set(titleKey, el);
+    };
+    Array.from(featuredGrid.children).forEach(registerCard);
+    if (moreContent) Array.from(moreContent.children).forEach(registerCard);
+
+    const seenEls = new Set();
+    let featuredCount = 0;
+
+    projects.forEach((proj) => {
+      if (!proj || !proj.title) return;
+      const match = (proj.detailUrl && existingCards.get(proj.detailUrl)) || existingCards.get(proj.title.trim().toLowerCase());
+      if (match) {
+        seenEls.add(match);
+        const headingLink = match.querySelector('h3 a, h4 a');
+        const heading = match.querySelector('h3, h4');
+        if (headingLink) {
+          headingLink.textContent = match.classList.contains('additional-build') ? proj.title + ' ↗' : proj.title;
+        } else if (heading) {
+          heading.textContent = proj.title;
+        }
+        const descEl = match.querySelector('p:not(.build-stack)');
+        if (descEl && proj.description) descEl.textContent = proj.description;
+        if (match.parentElement === featuredGrid) featuredCount += 1;
+      } else if (proj.featured) {
+        featuredCount += 1;
+        const node = buildFeaturedProjectCard(proj, featuredCount);
+        seenEls.add(node);
+        featuredGrid.appendChild(node);
+      } else if (moreContent) {
+        const node = buildAdditionalProjectNode(proj);
+        seenEls.add(node);
+        moreContent.appendChild(node);
+      }
+    });
+
+    new Set(existingCards.values()).forEach((el) => {
+      if (!seenEls.has(el)) el.remove();
+    });
+    if (moreContent && moreTitleCount) {
+      moreTitleCount.textContent = '(' + moreContent.children.length + ')';
+    }
+  }
+
+  function applyBlogsContent(blogs) {
+    const listEl = document.getElementById('home-blog-list');
+    if (!listEl || !Array.isArray(blogs)) return;
+    const published = blogs
+      .filter((p) => p && p.published !== false && p.slug && p.title)
+      .slice()
+      .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))
+      .slice(0, 3);
+    if (!published.length) return;
+
+    const nodes = published.map((post) => {
+      const a = document.createElement('a');
+      a.href = 'blog/post.html?slug=' + encodeURIComponent(post.slug);
+      a.className = 'block py-3.5 group hover:bg-zinc-50 dark:hover:bg-zinc-900/40 px-2 -mx-2 rounded-lg transition-colors';
+
+      const top = document.createElement('div');
+      top.className = 'flex items-baseline justify-between gap-3';
+      const title = document.createElement('span');
+      title.className = 'text-[14.5px] font-bold text-zinc-900 dark:text-zinc-100 group-hover:underline';
+      title.textContent = post.title;
+      const date = document.createElement('span');
+      date.className = 'text-[11px] font-mono text-zinc-400 dark:text-zinc-500 shrink-0';
+      date.textContent = post.date || '';
+      top.append(title, date);
+      a.appendChild(top);
+
+      if (post.excerpt) {
+        const exc = document.createElement('p');
+        exc.className = 'text-[13px] text-zinc-500 dark:text-zinc-400 mt-1 line-clamp-2';
+        exc.textContent = post.excerpt;
+        a.appendChild(exc);
+      }
+      return a;
+    });
+    listEl.replaceChildren(...nodes);
+  }
+
+  function hydrateSiteContent() {
+    if (!document.getElementById('profile-name')) return;
+    const fetchOpts = window.location.protocol.startsWith('http') ? { cache: 'no-cache' } : {};
+    fetch('site-content.json', fetchOpts)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!data || typeof data !== 'object') return;
+        applyProfileContent(data.profile);
+        applySkillsContent(data.skills);
+        applyExperienceContent(data.experience);
+        applyProjectsContent(data.projects);
+        applyBlogsContent(data.blogs);
+      })
+      .catch((err) => {
+        console.debug('site-content hydration skipped:', err && err.message ? err.message : 'unavailable');
+      });
+  }
+
+  hydrateSiteContent();
 
 });
 
