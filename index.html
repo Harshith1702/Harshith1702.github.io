@@ -21,16 +21,18 @@
   <meta content="https://harshithp.me/img/og-preview.png?v=3" name="twitter:image"/>
   <link href="https://fonts.googleapis.com" rel="preconnect"/>
   <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-  <link href="https://fonts.googleapis.com/css2?family=Doto:wght@700&family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="preload" as="image" href="img/banner_ocean_moon.webp" type="image/webp" fetchpriority="high"/>
+  <link id="gfonts-css" href="https://fonts.googleapis.com/css2?family=Doto:wght@700&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet" media="print"/>
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Doto:wght@700&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet"/></noscript>
   <link href="img/favicon-16x16.png?v=2" rel="icon" sizes="16x16" type="image/png"/>
   <link href="img/favicon-32x32.png?v=2" rel="icon" sizes="32x32" type="image/png"/>
   <link href="favicon.ico?v=2" rel="icon" type="image/x-icon"/>
   <link href="img/apple-touch-icon.png?v=2" rel="apple-touch-icon" sizes="180x180"/>
   <link href="site.webmanifest" rel="manifest"/>
-  <link href="style.css?v=64" rel="stylesheet"/>
+  <link href="style.css?v=65" rel="stylesheet"/>
   <script src="theme.js"></script>
-  <link href="portfolio.css?v=63" rel="stylesheet"/>
-  <link href="reveal-fx.css?v=4" rel="stylesheet"/>
+  <link href="portfolio.css?v=64" rel="stylesheet"/>
+  <link href="reveal-fx.css?v=5" rel="stylesheet"/>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -142,7 +144,7 @@
 
     <!-- Top Hero Banner (Autoplay MP4 Video Atmosphere) -->
     <div class="absolute left-0 right-0 md:left-[30%] md:right-[30%] top-0 h-[22vh] -z-0 pointer-events-auto overflow-hidden bg-white dark:bg-black select-none" id="hero-banner-container">
-      <video autoplay class="w-full h-full object-cover object-[center_38%] pointer-events-none" id="hero-banner-video" loop muted playsinline poster="img/banner_ocean_moon.jpg" preload="auto">
+      <video autoplay class="w-full h-full object-cover object-[center_38%] pointer-events-none" id="hero-banner-video" loop muted playsinline poster="img/banner_ocean_moon.webp" preload="metadata">
         <source src="video/banner_ocean_moon.mp4" type="video/mp4"/>
       </video>
       <div class="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-black/10 dark:from-black/45 dark:via-transparent dark:to-black/20 pointer-events-none"></div>
@@ -154,7 +156,7 @@
         <div class="flex items-center gap-2.5 sm:gap-5 min-w-0 flex-1 mr-2">
           <div class="relative p-[2.5px] rounded-[8px] border-[1.5px] border-black/30 dark:border-white/[0.15] shrink-0 bg-white dark:bg-zinc-950 shadow-sm">
             <div class="relative w-12 h-12 sm:w-20 sm:h-20 rounded-[5px] overflow-hidden bg-zinc-100 dark:bg-zinc-900">
-              <video id="profile-avatar-video" class="h-full w-full object-cover cursor-zoom-in" autoplay loop muted playsinline poster="img/about_harshith.jpg" preload="auto" title="Click to expand video">
+              <video id="profile-avatar-video" class="h-full w-full object-cover cursor-zoom-in" autoplay loop muted playsinline poster="img/about_harshith.webp" preload="metadata" title="Click to expand video">
                 <source src="video/avatar_loop.mp4" type="video/mp4"/>
               </video>
             </div>
@@ -275,23 +277,23 @@
         <div class="g-figures font-mono">
           <div class="cursor-pointer group hover:bg-black/[0.03] dark:hover:bg-white/[0.04] p-2 rounded transition-colors" data-zoom-src="img/evidence/E05-x-analytics-lifetime.png" data-zoom-alt="X account lifetime analytics: 1.8M impressions">
             <p class="text-[18px] sm:text-[20px] font-bold text-zinc-900 dark:text-zinc-100">1.8M</p>
-            <p class="text-[10px] text-zinc-400 dark:text-zinc-500 uppercase mt-0.5 leading-tight">X impressions</p>
+            <p class="text-[10px] text-zinc-400 dark:text-zinc-500 mt-0.5 leading-tight">X impressions</p>
           </div>
           <div class="cursor-pointer group hover:bg-black/[0.03] dark:hover:bg-white/[0.04] p-2 rounded transition-colors" data-zoom-src="img/evidence/E07-reddit-post-insights.png" data-zoom-alt="Reddit insights: 316K views">
             <p class="text-[18px] sm:text-[20px] font-bold text-zinc-900 dark:text-zinc-100">316K</p>
-            <p class="text-[10px] text-zinc-400 dark:text-zinc-500 uppercase mt-0.5 leading-tight">one reddit post</p>
+            <p class="text-[10px] text-zinc-400 dark:text-zinc-500 mt-0.5 leading-tight">one reddit post</p>
           </div>
           <div class="cursor-pointer group hover:bg-black/[0.03] dark:hover:bg-white/[0.04] p-2 rounded transition-colors" data-zoom-src="img/evidence/E02-linkedin-impressions-365d.png" data-zoom-alt="LinkedIn impressions over 365 days: 309,119">
             <p class="text-[18px] sm:text-[20px] font-bold text-zinc-900 dark:text-zinc-100">309,119</p>
-            <p class="text-[10px] text-zinc-400 dark:text-zinc-500 uppercase mt-0.5 leading-tight">linkedin 365d</p>
+            <p class="text-[10px] text-zinc-400 dark:text-zinc-500 mt-0.5 leading-tight">linkedin 365d</p>
           </div>
           <div class="cursor-pointer group hover:bg-black/[0.03] dark:hover:bg-white/[0.04] p-2 rounded transition-colors" data-zoom-src="img/evidence/E01-linkedin-profile.png" data-zoom-alt="LinkedIn profile: 1,523 followers">
             <p class="text-[18px] sm:text-[20px] font-bold text-zinc-900 dark:text-zinc-100">1,523</p>
-            <p class="text-[10px] text-zinc-400 dark:text-zinc-500 uppercase mt-0.5 leading-tight">linkedin followers</p>
+            <p class="text-[10px] text-zinc-400 dark:text-zinc-500 mt-0.5 leading-tight">linkedin followers</p>
           </div>
           <div class="cursor-pointer group hover:bg-black/[0.03] dark:hover:bg-white/[0.04] p-2 rounded transition-colors" data-zoom-src="img/evidence/E03-x-profile.png" data-zoom-alt="X profile: 920 followers">
             <p class="text-[18px] sm:text-[20px] font-bold text-zinc-900 dark:text-zinc-100">920</p>
-            <p class="text-[10px] text-zinc-400 dark:text-zinc-500 uppercase mt-0.5 leading-tight">x followers</p>
+            <p class="text-[10px] text-zinc-400 dark:text-zinc-500 mt-0.5 leading-tight">x followers</p>
           </div>
         </div>
 
@@ -305,10 +307,10 @@
             <div class="ash-project-card group">
               <div class="ash-project-screen block cursor-pointer" data-zoom-src="img/evidence/E08-x-post-610k.png" data-zoom-alt="Tweet: who made this, fuckpdf.vercel.app with 610.7K views">
                 <div class="flex items-center justify-between z-10">
-                  <span class="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-[3px] border border-black/10 dark:border-white/10 bg-black/[0.02] dark:bg-white/[0.04] text-zinc-600 dark:text-zinc-400">610.7K views • X</span>
+                  <span class="font-mono text-[10px] px-2 py-0.5 rounded-[3px] border border-black/10 dark:border-white/10 bg-black/[0.02] dark:bg-white/[0.04] text-zinc-600 dark:text-zinc-400">610.7K views • X</span>
                 </div>
                 <div class="ash-inner-window">
-                  <img class="fit-contain" src="img/evidence/E08-x-post-610k.png" alt="Tweet with 610.7K views" loading="lazy" />
+                  <picture><source srcset="img/evidence/E08-x-post-610k.webp" type="image/webp"/><img class="fit-contain" src="img/evidence/E08-x-post-610k.png" alt="Tweet with 610.7K views" loading="lazy"  decoding="async"/></picture>
                 </div>
               </div>
               <div class="mt-3 flex flex-col flex-1">
@@ -333,10 +335,10 @@
             <div class="ash-project-card group">
               <div class="ash-project-screen block cursor-pointer" data-zoom-src="img/evidence/E07-reddit-post-insights.png" data-zoom-alt="Reddit insights: 316K views, 606 upvotes, 87 comments">
                 <div class="flex items-center justify-between z-10">
-                  <span class="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-[3px] border border-black/10 dark:border-white/10 bg-black/[0.02] dark:bg-white/[0.04] text-zinc-600 dark:text-zinc-400">316K views • Reddit</span>
+                  <span class="font-mono text-[10px] px-2 py-0.5 rounded-[3px] border border-black/10 dark:border-white/10 bg-black/[0.02] dark:bg-white/[0.04] text-zinc-600 dark:text-zinc-400">316K views • Reddit</span>
                 </div>
                 <div class="ash-inner-window">
-                  <img class="fit-contain" src="img/evidence/E07-reddit-post-insights.png" alt="Reddit insights: 316K views" loading="lazy" />
+                  <picture><source srcset="img/evidence/E07-reddit-post-insights.webp" type="image/webp"/><img class="fit-contain" src="img/evidence/E07-reddit-post-insights.png" alt="Reddit insights: 316K views" loading="lazy"  decoding="async"/></picture>
                 </div>
               </div>
               <div class="mt-3 flex flex-col flex-1">
@@ -361,10 +363,10 @@
             <div class="ash-project-card group">
               <div class="ash-project-screen block cursor-pointer" data-zoom-src="img/evidence/E10-x-analytics-8d.png" data-zoom-alt="X analytics Nov 9 to Nov 16: 1.1M impressions">
                 <div class="flex items-center justify-between z-10">
-                  <span class="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-[3px] border border-black/10 dark:border-white/10 bg-black/[0.02] dark:bg-white/[0.04] text-zinc-600 dark:text-zinc-400">1.1M impressions • 8D</span>
+                  <span class="font-mono text-[10px] px-2 py-0.5 rounded-[3px] border border-black/10 dark:border-white/10 bg-black/[0.02] dark:bg-white/[0.04] text-zinc-600 dark:text-zinc-400">1.1M impressions • 8D</span>
                 </div>
                 <div class="ash-inner-window">
-                  <img class="fit-contain" src="img/evidence/E10-x-analytics-8d.png" alt="X analytics chart showing 1.1M impressions" loading="lazy" />
+                  <picture><source srcset="img/evidence/E10-x-analytics-8d.webp" type="image/webp"/><img class="fit-contain" src="img/evidence/E10-x-analytics-8d.png" alt="X analytics chart showing 1.1M impressions" loading="lazy"  decoding="async"/></picture>
                 </div>
               </div>
               <div class="mt-3 flex flex-col flex-1">
@@ -379,10 +381,10 @@
             <div class="ash-project-card group">
               <div class="ash-project-screen block cursor-pointer" data-zoom-src="img/evidence/E02-linkedin-impressions-365d.png" data-zoom-alt="LinkedIn content performance: 309,119 impressions over 365 days">
                 <div class="flex items-center justify-between z-10">
-                  <span class="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-[3px] border border-black/10 dark:border-white/10 bg-black/[0.02] dark:bg-white/[0.04] text-zinc-600 dark:text-zinc-400">309,119 impressions • LinkedIn</span>
+                  <span class="font-mono text-[10px] px-2 py-0.5 rounded-[3px] border border-black/10 dark:border-white/10 bg-black/[0.02] dark:bg-white/[0.04] text-zinc-600 dark:text-zinc-400">309,119 impressions • LinkedIn</span>
                 </div>
                 <div class="ash-inner-window">
-                  <img class="fit-contain" src="img/evidence/E02-linkedin-impressions-365d.png" alt="LinkedIn impressions chart over 365 days" loading="lazy" />
+                  <picture><source srcset="img/evidence/E02-linkedin-impressions-365d.webp" type="image/webp"/><img class="fit-contain" src="img/evidence/E02-linkedin-impressions-365d.png" alt="LinkedIn impressions chart over 365 days" loading="lazy"  decoding="async"/></picture>
                 </div>
               </div>
               <div class="mt-3 flex flex-col flex-1">
@@ -407,10 +409,10 @@
             <div class="ash-project-card group">
               <div class="ash-project-screen block cursor-pointer" data-zoom-src="img/evidence/R2-reddit-btechtards.png" data-zoom-alt="Reddit shitpost: guys 450 lc's done, can i get 30LPA">
                 <div class="flex items-center justify-between z-10">
-                  <span class="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-[3px] border border-black/10 dark:border-white/10 bg-black/[0.02] dark:bg-white/[0.04] text-zinc-600 dark:text-zinc-400">125K views • r/Btechtards</span>
+                  <span class="font-mono text-[10px] px-2 py-0.5 rounded-[3px] border border-black/10 dark:border-white/10 bg-black/[0.02] dark:bg-white/[0.04] text-zinc-600 dark:text-zinc-400">125K views • r/Btechtards</span>
                 </div>
                 <div class="ash-inner-window">
-                  <img class="fit-contain" src="img/evidence/R2-reddit-btechtards.png" alt="Reddit shitpost with 125K views" loading="lazy" />
+                  <picture><source srcset="img/evidence/R2-reddit-btechtards.webp" type="image/webp"/><img class="fit-contain" src="img/evidence/R2-reddit-btechtards.png" alt="Reddit shitpost with 125K views" loading="lazy"  decoding="async"/></picture>
                 </div>
               </div>
               <div class="mt-3.5 flex flex-col flex-1">
@@ -460,7 +462,7 @@
             <div class="exp-item-header flex items-start gap-3.5 py-4 px-2 hover:bg-zinc-50 dark:hover:bg-zinc-900/40 transition-colors rounded-lg cursor-pointer" tabindex="0" role="button" aria-expanded="false">
               <div class="size-10 shrink-0 rounded-[8px] border border-black/10 bg-zinc-50 p-[2px] shadow-sm dark:border-zinc-800 dark:bg-[#111111]">
                 <div class="w-full h-full rounded-[6px] border border-black/5 dark:border-black/20 bg-white flex items-center justify-center overflow-hidden">
-                  <img alt="GrindLens" class="object-contain w-full h-full p-0.5" src="img/grindlens_logo.png" width="40" height="40"/>
+                  <picture><source srcset="img/grindlens_logo.webp" type="image/webp"/><img alt="GrindLens" class="object-contain w-full h-full p-0.5" src="img/grindlens_logo.png" width="40" height="40" decoding="async"/></picture>
                 </div>
               </div>
               <div class="flex flex-col min-w-0 flex-1">
@@ -480,15 +482,15 @@
                   <div class="grid grid-cols-3 gap-2 my-3 p-3 bg-zinc-50/70 dark:bg-[#0c0c0e] rounded-lg border border-black/5 dark:border-white/5 font-mono">
                     <div class="exp-metric-col">
                       <p class="text-[16px] font-bold text-zinc-900 dark:text-zinc-100">567</p>
-                      <p class="text-[10px] text-zinc-400 dark:text-zinc-500 uppercase mt-0.5">Signups</p>
+                      <p class="text-[10px] text-zinc-400 dark:text-zinc-500 mt-0.5">Signups</p>
                     </div>
                     <div class="exp-metric-col">
                       <p class="text-[16px] font-bold text-zinc-900 dark:text-zinc-100">190+</p>
-                      <p class="text-[10px] text-zinc-400 dark:text-zinc-500 uppercase mt-0.5">Recurring users</p>
+                      <p class="text-[10px] text-zinc-400 dark:text-zinc-500 mt-0.5">Recurring users</p>
                     </div>
                     <div class="exp-metric-col">
                       <p class="text-[16px] font-bold text-zinc-900 dark:text-zinc-100">Aug 19</p>
-                      <p class="text-[10px] text-zinc-400 dark:text-zinc-500 uppercase mt-0.5">Launched</p>
+                      <p class="text-[10px] text-zinc-400 dark:text-zinc-500 mt-0.5">Launched</p>
                     </div>
                   </div>
                   <p class="metric-asof">As of October 1. Recurring users counted in the preceding week.</p>
@@ -509,7 +511,7 @@
             <div class="exp-item-header flex items-start gap-3.5 py-4 px-2 hover:bg-zinc-50 dark:hover:bg-zinc-900/40 transition-colors rounded-lg cursor-pointer" tabindex="0" role="button" aria-expanded="false">
               <div class="size-10 shrink-0 rounded-[8px] border border-black/10 bg-zinc-50 p-[2px] shadow-sm dark:border-zinc-800 dark:bg-[#111111]">
                 <div class="w-full h-full rounded-[6px] border border-black/5 dark:border-black/20 bg-white flex items-center justify-center overflow-hidden">
-                  <img alt="Rocket.Chat" class="object-contain w-full h-full p-0.5" src="img/logos/rocket-chat.png" width="40" height="40"/>
+                  <picture><source srcset="img/logos/rocket-chat.webp" type="image/webp"/><img alt="Rocket.Chat" class="object-contain w-full h-full p-0.5" src="img/logos/rocket-chat.png" width="40" height="40" decoding="async"/></picture>
                 </div>
               </div>
               <div class="flex flex-col min-w-0 flex-1">
@@ -528,15 +530,15 @@
                   <div class="grid grid-cols-3 gap-2 my-3 p-3 bg-zinc-50/70 dark:bg-[#0c0c0e] rounded-lg border border-black/5 dark:border-white/5 font-mono">
                     <div class="exp-metric-col">
                       <p class="text-[16px] font-bold text-zinc-900 dark:text-zinc-100">3</p>
-                      <p class="text-[10px] text-zinc-400 dark:text-zinc-500 uppercase mt-0.5">Original PRs</p>
+                      <p class="text-[10px] text-zinc-400 dark:text-zinc-500 mt-0.5">Original PRs</p>
                     </div>
                     <div class="exp-metric-col">
                       <p class="text-[16px] font-bold text-zinc-900 dark:text-zinc-100">PR #39853</p>
-                      <p class="text-[10px] text-zinc-400 dark:text-zinc-500 uppercase mt-0.5">Maintainer PR</p>
+                      <p class="text-[10px] text-zinc-400 dark:text-zinc-500 mt-0.5">Maintainer PR</p>
                     </div>
                     <div class="exp-metric-col">
                       <p class="text-[16px] font-bold text-zinc-900 dark:text-zinc-100">TypeScript</p>
-                      <p class="text-[10px] text-zinc-400 dark:text-zinc-500 uppercase mt-0.5">Parser</p>
+                      <p class="text-[10px] text-zinc-400 dark:text-zinc-500 mt-0.5">Parser</p>
                     </div>
                   </div>
                   <p class="leading-relaxed">Contributed parser fixes and tests in TypeScript. My three original PRs were closed and consolidated by maintainer ggazzo into PR #39853. The individual changes are listed under Open Source.</p>
@@ -557,7 +559,7 @@
             <div class="exp-item-header flex items-start gap-3.5 py-4 px-2 hover:bg-zinc-50 dark:hover:bg-zinc-900/40 transition-colors rounded-lg cursor-pointer" tabindex="0" role="button" aria-expanded="false">
               <div class="size-10 shrink-0 rounded-[8px] border border-black/10 bg-zinc-50 p-[2px] shadow-sm dark:border-zinc-800 dark:bg-[#111111]">
                 <div class="w-full h-full rounded-[6px] border border-black/5 dark:border-black/20 bg-white flex items-center justify-center overflow-hidden">
-                  <img alt="Nexus Spring of Code (NSoC 2026)" class="object-contain w-full h-full p-0.5" src="img/logos/nsoc-light.png" width="40" height="40"/>
+                  <picture><source srcset="img/logos/nsoc-light.webp" type="image/webp"/><img alt="Nexus Spring of Code (NSoC 2026)" class="object-contain w-full h-full p-0.5" src="img/logos/nsoc-light.png" width="40" height="40" decoding="async"/></picture>
                 </div>
               </div>
               <div class="flex flex-col min-w-0 flex-1">
@@ -576,11 +578,11 @@
                   <div class="grid grid-cols-2 gap-2 my-3 p-3 bg-zinc-50/70 dark:bg-[#0c0c0e] rounded-lg border border-black/5 dark:border-white/5 font-mono">
                     <div class="exp-metric-col">
                       <p class="text-[16px] font-bold text-zinc-900 dark:text-zinc-100">Rank 70 / 988</p>
-                      <p class="text-[10px] text-zinc-400 dark:text-zinc-500 uppercase mt-0.5">Nationwide</p>
+                      <p class="text-[10px] text-zinc-400 dark:text-zinc-500 mt-0.5">Nationwide</p>
                     </div>
                     <div class="exp-metric-col">
                       <p class="text-[16px] font-bold text-zinc-900 dark:text-zinc-100">30+</p>
-                      <p class="text-[10px] text-zinc-400 dark:text-zinc-500 uppercase mt-0.5">Merged PRs</p>
+                      <p class="text-[10px] text-zinc-400 dark:text-zinc-500 mt-0.5">Merged PRs</p>
                     </div>
                   </div>
                   <p class="leading-relaxed">Selected contributor for NSoC 2026, working across JavaScript and TypeScript open source repositories.</p>
@@ -621,10 +623,10 @@
               <a class="ash-project-screen block" href="projects/grindlens.html" aria-label="Open GrindLens case study">
                 <div class="flex items-center justify-between z-10">
                   <span class="text-[11px] font-mono font-medium text-zinc-400">01</span>
-                  <span class="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-[3px] border border-black/10 dark:border-white/10 bg-black/[0.02] dark:bg-white/[0.04] text-zinc-600 dark:text-zinc-400">Web app</span>
+                  <span class="font-mono text-[10px] px-2 py-0.5 rounded-[3px] border border-black/10 dark:border-white/10 bg-black/[0.02] dark:bg-white/[0.04] text-zinc-600 dark:text-zinc-400">Web app</span>
                 </div>
                 <div class="ash-inner-window">
-                  <img class="fit-contain" src="img/grindlens_banner.png" alt="GrindLens preview" loading="lazy" />
+                  <picture><source srcset="img/grindlens_banner.webp" type="image/webp"/><img class="fit-contain" src="img/grindlens_banner.png" alt="GrindLens preview" loading="lazy"  decoding="async"/></picture>
                 </div>
               </a>
               <div class="mt-3.5 flex flex-col flex-1">
@@ -643,15 +645,15 @@
                 <a class="project-origin" href="projects/tracker.html"><span class="origin-label">Started here</span><span>LeetCode Grind Tracker <span aria-hidden="true">↗</span></span></a>
                 <div class="project-tech-stack" aria-label="Technologies">
                   <div class="tech-icon-wrap">
-                    <img class="tech-icon-img dark-invert" src="img/logos/nextdotjs.svg" alt="Next.js" />
+                    <img class="tech-icon-img dark-invert" src="img/logos/nextdotjs.svg" alt="Next.js"  decoding="async"/>
                     <span class="tech-icon-tooltip">Next.js</span>
                   </div>
                   <div class="tech-icon-wrap">
-                    <img class="tech-icon-img" src="img/logos/typescript.svg" alt="TypeScript" />
+                    <img class="tech-icon-img" src="img/logos/typescript.svg" alt="TypeScript"  decoding="async"/>
                     <span class="tech-icon-tooltip">TypeScript</span>
                   </div>
                   <div class="tech-icon-wrap">
-                    <img class="tech-icon-img" src="img/logos/postgresql.svg" alt="PostgreSQL" />
+                    <img class="tech-icon-img" src="img/logos/postgresql.svg" alt="PostgreSQL"  decoding="async"/>
                     <span class="tech-icon-tooltip">PostgreSQL</span>
                   </div>
                 </div>
@@ -661,10 +663,10 @@
               <a class="ash-project-screen block" href="projects/openchat.html" aria-label="Open RTRP Chat Rooms case study">
                 <div class="flex items-center justify-between z-10">
                   <span class="text-[11px] font-mono font-medium text-zinc-400">02</span>
-                  <span class="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-[3px] border border-black/10 dark:border-white/10 bg-black/[0.02] dark:bg-white/[0.04] text-zinc-600 dark:text-zinc-400">Live demo</span>
+                  <span class="font-mono text-[10px] px-2 py-0.5 rounded-[3px] border border-black/10 dark:border-white/10 bg-black/[0.02] dark:bg-white/[0.04] text-zinc-600 dark:text-zinc-400">Live demo</span>
                 </div>
                 <div class="ash-inner-window">
-                  <img src="img/rtrp_chat_rooms.png" alt="RTRP Chat Rooms preview" loading="lazy" />
+                  <picture><source srcset="img/rtrp_chat_rooms.webp" type="image/webp"/><img src="img/rtrp_chat_rooms.png" alt="RTRP Chat Rooms preview" loading="lazy"  decoding="async"/></picture>
                 </div>
               </a>
               <div class="mt-3.5 flex flex-col flex-1">
@@ -685,19 +687,19 @@
                 <p class="mt-1.5 text-[13px] text-zinc-500 dark:text-zinc-400 leading-relaxed">Real-time chat with no database, up to 100 users per room, and cleanup on disconnect.</p>
                 <div class="project-tech-stack" aria-label="Technologies">
                   <div class="tech-icon-wrap">
-                    <img class="tech-icon-img" src="img/logos/nodedotjs.svg" alt="Node.js" />
+                    <img class="tech-icon-img" src="img/logos/nodedotjs.svg" alt="Node.js"  decoding="async"/>
                     <span class="tech-icon-tooltip">Node.js</span>
                   </div>
                   <div class="tech-icon-wrap">
-                    <img class="tech-icon-img dark-invert" src="img/logos/express.svg" alt="Express" />
+                    <img class="tech-icon-img dark-invert" src="img/logos/express.svg" alt="Express"  decoding="async"/>
                     <span class="tech-icon-tooltip">Express</span>
                   </div>
                   <div class="tech-icon-wrap">
-                    <img class="tech-icon-img dark-invert" src="img/logos/socketdotio.svg" alt="Socket.IO" />
+                    <img class="tech-icon-img dark-invert" src="img/logos/socketdotio.svg" alt="Socket.IO"  decoding="async"/>
                     <span class="tech-icon-tooltip">Socket.IO</span>
                   </div>
                   <div class="tech-icon-wrap">
-                    <img class="tech-icon-img" src="img/logos/javascript.svg" alt="JavaScript" />
+                    <img class="tech-icon-img" src="img/logos/javascript.svg" alt="JavaScript"  decoding="async"/>
                     <span class="tech-icon-tooltip">JavaScript</span>
                   </div>
                 </div>
@@ -707,10 +709,10 @@
               <a class="ash-project-screen block" href="projects/discord.html" aria-label="Open LeetCode Discord Reporter case study">
                 <div class="flex items-center justify-between z-10">
                   <span class="text-[11px] font-mono font-medium text-zinc-400">03</span>
-                  <span class="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-[3px] border border-black/10 dark:border-white/10 bg-black/[0.02] dark:bg-white/[0.04] text-zinc-600 dark:text-zinc-400">Discord Bot</span>
+                  <span class="font-mono text-[10px] px-2 py-0.5 rounded-[3px] border border-black/10 dark:border-white/10 bg-black/[0.02] dark:bg-white/[0.04] text-zinc-600 dark:text-zinc-400">Discord Bot</span>
                 </div>
                 <div class="ash-inner-window">
-                  <img class="fit-contain fit-dark" src="img/discord_reporter.png" alt="LeetCode Discord Reporter preview" loading="lazy" />
+                  <picture><source srcset="img/discord_reporter.webp" type="image/webp"/><img class="fit-contain fit-dark" src="img/discord_reporter.png" alt="LeetCode Discord Reporter preview" loading="lazy"  decoding="async"/></picture>
                 </div>
               </a>
               <div class="mt-3.5 flex flex-col flex-1">
@@ -728,11 +730,11 @@
                 <p class="mt-1.5 text-[13px] text-zinc-500 dark:text-zinc-400 leading-relaxed">Posts accepted LeetCode submissions to Discord each night at 10:15 PM IST.</p>
                 <div class="project-tech-stack" aria-label="Technologies">
                   <div class="tech-icon-wrap">
-                    <img class="tech-icon-img" src="img/logos/python.svg" alt="Python" />
+                    <img class="tech-icon-img" src="img/logos/python.svg" alt="Python"  decoding="async"/>
                     <span class="tech-icon-tooltip">Python</span>
                   </div>
                   <div class="tech-icon-wrap">
-                    <img class="tech-icon-img" src="img/logos/githubactions.svg" alt="GitHub Actions" />
+                    <img class="tech-icon-img" src="img/logos/githubactions.svg" alt="GitHub Actions"  decoding="async"/>
                     <span class="tech-icon-tooltip">GitHub Actions</span>
                   </div>
                 </div>
@@ -759,15 +761,15 @@
                 <p class="mt-1.5 text-[13px] text-zinc-500 dark:text-zinc-400 leading-relaxed">A console follower system with follow and unfollow operations, mutual-follow suggestions, and file persistence.</p>
                 <div class="project-tech-stack" aria-label="Technologies">
                   <div class="tech-icon-wrap">
-                    <img class="tech-icon-img" src="img/logos/c.svg" alt="C" />
+                    <img class="tech-icon-img" src="img/logos/c.svg" alt="C"  decoding="async"/>
                     <span class="tech-icon-tooltip">C</span>
                   </div>
                   <div class="tech-icon-wrap">
-                    <img class="tech-icon-img dark-invert" src="img/logos/arrays.svg" alt="Arrays" />
+                    <img class="tech-icon-img dark-invert" src="img/logos/arrays.svg" alt="Arrays"  decoding="async"/>
                     <span class="tech-icon-tooltip">Arrays</span>
                   </div>
                   <div class="tech-icon-wrap">
-                    <img class="tech-icon-img dark-invert" src="img/logos/file-io.svg" alt="File I/O" />
+                    <img class="tech-icon-img dark-invert" src="img/logos/file-io.svg" alt="File I/O"  decoding="async"/>
                     <span class="tech-icon-tooltip">File I/O</span>
                   </div>
                 </div>
@@ -840,7 +842,7 @@
           <a class="cp-platform-card group" href="https://leetcode.com/u/Harshith-2007/" rel="noopener noreferrer" target="_blank">
             <div class="flex items-center gap-2.5 min-w-0">
               <div class="cp-platform-icon">
-                <img alt="LeetCode" height="18" width="18" src="img/logos/leetcode.svg"/>
+                <img alt="LeetCode" height="18" width="18" src="img/logos/leetcode.svg" decoding="async"/>
               </div>
               <div class="flex flex-col min-w-0">
                 <div class="flex items-center gap-1">
@@ -854,7 +856,7 @@
           <a class="cp-platform-card group" href="https://www.codechef.com/users/harshith_2007" rel="noopener noreferrer" target="_blank">
             <div class="flex items-center gap-2.5 min-w-0">
               <div class="cp-platform-icon">
-                <img alt="CodeChef" height="18" width="18" class="dark-invert" src="img/logos/codechef.svg"/>
+                <img alt="CodeChef" height="18" width="18" class="dark-invert" src="img/logos/codechef.svg" decoding="async"/>
               </div>
               <div class="flex flex-col min-w-0">
                 <div class="flex items-center gap-1">
@@ -868,7 +870,7 @@
           <a class="cp-platform-card group" href="https://codeforces.com/profile/harshaharshith31" rel="noopener noreferrer" target="_blank">
             <div class="flex items-center gap-2.5 min-w-0">
               <div class="cp-platform-icon">
-                <img alt="Codeforces" height="18" width="18" src="img/logos/codeforces.svg"/>
+                <img alt="Codeforces" height="18" width="18" src="img/logos/codeforces.svg" decoding="async"/>
               </div>
               <div class="flex flex-col min-w-0">
                 <div class="flex items-center gap-1">
@@ -907,8 +909,8 @@
           <div class="absolute bottom-0 -right-4 w-[2px] h-[2px] bg-black/50 dark:bg-white/[0.25] translate-x-1/2 translate-y-1/2 pointer-events-none z-20"></div>
         </div>
 
-<article class="oss-repository" aria-labelledby="rocket-contributions-title"><div class="oss-group-heading"><img src="img/logos/rocket-chat.png" alt="Rocket.Chat logo" width="28" height="28" loading="lazy" decoding="async"/><div><h3 id="rocket-contributions-title">Rocket.Chat</h3><p>message-parser / TypeScript / March - April 2026</p></div></div><p class="oss-description">Three original pull requests, closed and consolidated by a maintainer into PR #39853.</p><div class="contribution-pr-list"><a class="contribution-pr" href="https://github.com/RocketChat/Rocket.Chat/pull/39853" target="_blank" rel="noopener noreferrer"><span class="pr-number">#39853</span><span><strong>Maintainer consolidation</strong><small>Consolidates the three original PRs</small></span><span class="pr-status">Maintainer PR</span><span aria-hidden="true">↗</span></a><a class="contribution-pr" href="https://github.com/RocketChat/Rocket.Chat/pull/39455" target="_blank" rel="noopener noreferrer"><span class="pr-number">#39455</span><span><strong>Timestamp parsing</strong><small>Formatted message timestamps</small></span><span class="pr-status">Closed / consolidated</span><span aria-hidden="true">↗</span></a><a class="contribution-pr" href="https://github.com/RocketChat/Rocket.Chat/pull/39737" target="_blank" rel="noopener noreferrer"><span class="pr-number">#39737</span><span><strong>Parser guard tests</strong><small>Defensive tests for isNodeOfType</small></span><span class="pr-status">Closed / consolidated</span><span aria-hidden="true">↗</span></a><a class="contribution-pr" href="https://github.com/RocketChat/Rocket.Chat/pull/39733" target="_blank" rel="noopener noreferrer"><span class="pr-number">#39733</span><span><strong>Emoji handling tests</strong><small>Regression coverage in reducePlainTexts</small></span><span class="pr-status">Closed / consolidated</span><span aria-hidden="true">↗</span></a></div></article>
-<article class="oss-program" aria-labelledby="nsoc-contributions-title"><div class="oss-group-heading"><img src="img/logos/nsoc-light.png" class="dark:hidden" alt="Nexus Spring of Code logo" width="28" height="28" loading="lazy" decoding="async"/><img src="img/logos/nsoc-dark.png" class="hidden dark:block" alt="Nexus Spring of Code dark logo" width="28" height="28" loading="lazy" decoding="async"/><div><p class="oss-kind">Open source program / 2026</p><h3 id="nsoc-contributions-title">Nexus Spring of Code</h3></div></div><p class="oss-description">Selected contributor. 30+ merged pull requests across JavaScript and TypeScript repositories. Ranked 70th out of 988 contributors nationwide.</p></article>
+<article class="oss-repository" aria-labelledby="rocket-contributions-title"><div class="oss-group-heading"><picture><source srcset="img/logos/rocket-chat.webp" type="image/webp"/><img src="img/logos/rocket-chat.png" alt="Rocket.Chat logo" width="28" height="28" loading="lazy" decoding="async"/></picture><div><h3 id="rocket-contributions-title">Rocket.Chat</h3><p>message-parser / TypeScript / March - April 2026</p></div></div><p class="oss-description">Three original pull requests, closed and consolidated by a maintainer into PR #39853.</p><div class="contribution-pr-list"><a class="contribution-pr" href="https://github.com/RocketChat/Rocket.Chat/pull/39853" target="_blank" rel="noopener noreferrer"><span class="pr-number">#39853</span><span><strong>Maintainer consolidation</strong><small>Consolidates the three original PRs</small></span><span class="pr-status">Maintainer PR</span><span aria-hidden="true">↗</span></a><a class="contribution-pr" href="https://github.com/RocketChat/Rocket.Chat/pull/39455" target="_blank" rel="noopener noreferrer"><span class="pr-number">#39455</span><span><strong>Timestamp parsing</strong><small>Formatted message timestamps</small></span><span class="pr-status">Closed / consolidated</span><span aria-hidden="true">↗</span></a><a class="contribution-pr" href="https://github.com/RocketChat/Rocket.Chat/pull/39737" target="_blank" rel="noopener noreferrer"><span class="pr-number">#39737</span><span><strong>Parser guard tests</strong><small>Defensive tests for isNodeOfType</small></span><span class="pr-status">Closed / consolidated</span><span aria-hidden="true">↗</span></a><a class="contribution-pr" href="https://github.com/RocketChat/Rocket.Chat/pull/39733" target="_blank" rel="noopener noreferrer"><span class="pr-number">#39733</span><span><strong>Emoji handling tests</strong><small>Regression coverage in reducePlainTexts</small></span><span class="pr-status">Closed / consolidated</span><span aria-hidden="true">↗</span></a></div></article>
+<article class="oss-program" aria-labelledby="nsoc-contributions-title"><div class="oss-group-heading"><picture><source srcset="img/logos/nsoc-light.webp" type="image/webp"/><img src="img/logos/nsoc-light.png" class="dark:hidden" alt="Nexus Spring of Code logo" width="28" height="28" loading="lazy" decoding="async"/></picture><picture><source srcset="img/logos/nsoc-dark.webp" type="image/webp"/><img src="img/logos/nsoc-dark.png" class="hidden dark:block" alt="Nexus Spring of Code dark logo" width="28" height="28" loading="lazy" decoding="async"/></picture><div><p class="oss-kind">Open source program / 2026</p><h3 id="nsoc-contributions-title">Nexus Spring of Code</h3></div></div><p class="oss-description">Selected contributor. 30+ merged pull requests across JavaScript and TypeScript repositories. Ranked 70th out of 988 contributors nationwide.</p></article>
       </div>
 
 
@@ -954,7 +956,7 @@
         <div class="practice-list pt-2 pb-4">
           <a class="practice-row" href="https://open.spotify.com/playlist/3swp8jCwb24b6spfAUA465" rel="noopener noreferrer" target="_blank">
             <div class="practice-identity">
-              <span class="platform-logo"><img alt="Playlist cover" height="22" src="img/playlist-cover.jpg" width="22"/></span>
+              <span class="platform-logo"><picture><source srcset="img/playlist-cover.webp" type="image/webp"/><img alt="Playlist cover" height="22" src="img/playlist-cover.jpg" width="22" decoding="async"/></picture></span>
               <div>
                 <h3>Harshith</h3>
                 <span class="practice-handle">Spotify playlist</span>
@@ -1038,7 +1040,7 @@
           <span>Open X Profile (@harshith_irl)</span>
         </div>
         <div class="cmdk-item" data-action="leetcode">
-          <span class="text-amber-500 font-bold text-xs">LC</span>
+          <span class="text-red-500 font-bold text-xs">LC</span>
           <span>Open LeetCode Profile</span>
         </div>
         <div class="cmdk-item" data-action="grindlens">
@@ -1051,8 +1053,8 @@
 
   <!-- Avatar / Proof Zoom Modal (Minimalist Full-Res Lightbox) -->
   <div id="avatar-zoom-modal" class="avatar-modal" aria-hidden="true" role="dialog" aria-label="Expanded media modal">
-    <img id="avatar-zoom-img" class="avatar-modal-img" src="img/about_harshith.jpg" alt="Expanded media"/>
-    <video id="avatar-zoom-video" class="avatar-modal-img hidden" autoplay loop muted playsinline controls src="video/profile_avatar.mp4" poster="img/about_harshith.jpg"></video>
+    <img id="avatar-zoom-img" class="avatar-modal-img" src="img/about_harshith.jpg" alt="Expanded media" loading="lazy" decoding="async"/>
+    <video id="avatar-zoom-video" class="avatar-modal-img hidden" loop muted playsinline controls preload="none" data-src="video/profile_avatar.mp4" poster="img/about_harshith.webp"></video>
     <div class="avatar-modal-hint">Click anywhere or press Esc to close</div>
   </div>
 
@@ -1097,7 +1099,7 @@
     <div class="thing-speech-bubble" id="thing-bubble">*tap tap*</div>
   </div>
 
-  <script src="script.js?v=67"></script>
-  <script src="reveal-fx.js?v=4"></script>
+  <script src="script.js?v=68" defer></script>
+  <script src="reveal-fx.js?v=5" defer></script>
 </body>
 </html>

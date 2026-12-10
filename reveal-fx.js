@@ -23,7 +23,7 @@
     html.classList.toggle('dark', theme === 'dark');
     html.classList.toggle('light', theme !== 'dark');
     html.style.colorScheme = theme;
-    try { localStorage.setItem('theme', theme); } catch (e) {}
+    try { localStorage.setItem('theme', theme); } catch (err) { console.debug('[Theme] storage blocked:', err.message); }
   }
 
   function spinIcon(btn) {
@@ -63,7 +63,7 @@
 
     const transition = document.startViewTransition(() => setTheme(next));
     transition.finished
-      .catch(() => {})
+      .catch((err) => { console.debug('[Theme] transition ended:', err && err.message); })
       .then(() => {
         html.classList.remove('fx-to-dark', 'fx-to-light');
         html.style.removeProperty('--fx-x');
@@ -456,40 +456,52 @@
     };
   }
 
-  // Dark red clouds, built from displaced ellipses so they stay vector
-  const CLOUDS = `
-    <svg class="fx-clouds" viewBox="0 0 480 300" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
-      <defs>
-        <filter id="fx-cloud-f" x="-20%" y="-30%" width="140%" height="160%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.011 0.02" numOctaves="4" seed="7" result="n"/>
-          <feDisplacementMap in="SourceGraphic" in2="n" scale="64" xChannelSelector="R" yChannelSelector="G"/>
-          <feGaussianBlur stdDeviation="5"/>
-        </filter>
-      </defs>
-      <g filter="url(#fx-cloud-f)">
-        <g class="fx-c-back" fill="#5c1a1f">
-          <ellipse cx="80" cy="60" rx="120" ry="46"/>
-          <ellipse cx="220" cy="42" rx="140" ry="52"/>
-          <ellipse cx="350" cy="70" rx="130" ry="50"/>
-          <ellipse cx="450" cy="44" rx="100" ry="44"/>
-        </g>
-        <g class="fx-c-mid" fill="#38100f">
-          <ellipse cx="40" cy="96" rx="110" ry="50"/>
-          <ellipse cx="170" cy="104" rx="150" ry="58"/>
-          <ellipse cx="320" cy="112" rx="140" ry="54"/>
-          <ellipse cx="440" cy="102" rx="110" ry="48"/>
-        </g>
-        <g class="fx-c-front" fill="#1a0708">
-          <ellipse cx="100" cy="134" rx="140" ry="50"/>
-          <ellipse cx="260" cy="144" rx="160" ry="56"/>
-          <ellipse cx="400" cy="134" rx="120" ry="48"/>
-        </g>
-      </g>
-    </svg>`;
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  function svgEl(tag, attrs = {}) {
+    const el = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      el.setAttribute(k, String(v));
+    }
+    return el;
+  }
+
+  function buildCloudsSvg() {
+    const svg = svgEl('svg', {
+      class: 'fx-clouds',
+      viewBox: '0 0 480 300',
+      preserveAspectRatio: 'xMidYMin slice',
+      'aria-hidden': 'true'
+    });
+    const defs = svgEl('defs');
+    const filter = svgEl('filter', { id: 'fx-cloud-f', x: '-20%', y: '-30%', width: '140%', height: '160%' });
+    filter.append(
+      svgEl('feTurbulence', { type: 'fractalNoise', baseFrequency: '0.011 0.02', numOctaves: '4', seed: '7', result: 'n' }),
+      svgEl('feDisplacementMap', { in: 'SourceGraphic', in2: 'n', scale: '64', xChannelSelector: 'R', yChannelSelector: 'G' }),
+      svgEl('feGaussianBlur', { stdDeviation: '5' })
+    );
+    defs.appendChild(filter);
+    svg.appendChild(defs);
+
+    const rootG = svgEl('g', { filter: 'url(#fx-cloud-f)' });
+    const layers = [
+      ['fx-c-back', '#5c1a1f', [[80, 60, 120, 46], [220, 42, 140, 52], [350, 70, 130, 50], [450, 44, 100, 44]]],
+      ['fx-c-mid', '#38100f', [[40, 96, 110, 50], [170, 104, 150, 58], [320, 112, 140, 54], [440, 102, 110, 48]]],
+      ['fx-c-front', '#1a0708', [[100, 134, 140, 50], [260, 144, 160, 56], [400, 134, 120, 48]]]
+    ];
+    for (const [cls, fill, ellipses] of layers) {
+      const g = svgEl('g', { class: cls, fill });
+      for (const [cx, cy, rx, ry] of ellipses) {
+        g.appendChild(svgEl('ellipse', { cx, cy, rx, ry }));
+      }
+      rootG.appendChild(g);
+    }
+    svg.appendChild(rootG);
+    return svg;
+  }
 
   // Embers drifting up through the rain
-  function buildEmbers(w, h) {
-    let out = '';
+  function buildEmbersSvg(w, h) {
+    const svg = svgEl('svg', { class: 'fx-air', viewBox: `0 0 ${w} ${h}` });
     const count = Math.min(120, Math.round(w / 11));
     for (let i = 0; i < count; i++) {
       const r = 0.7 + Math.random() * 2.1;
@@ -499,10 +511,15 @@
       const dy = -(60 + Math.random() * 260);
       const delay = 1000 + Math.random() * 3200;
       const time = 2200 + Math.random() * 2800;
-      out += '<circle class="fx-fly" cx="' + x.toFixed(0) + '" cy="' + y.toFixed(0) + '" r="' + r.toFixed(1) +
-        '" style="--dx:' + dx.toFixed(0) + 'px;--dy:' + dy.toFixed(0) + 'px;--d:' + delay.toFixed(0) + 'ms;--t:' + time.toFixed(0) + 'ms"/>';
+      svg.appendChild(svgEl('circle', {
+        class: 'fx-fly',
+        cx: x.toFixed(0),
+        cy: y.toFixed(0),
+        r: r.toFixed(1),
+        style: `--dx:${dx.toFixed(0)}px;--dy:${dy.toFixed(0)}px;--d:${delay.toFixed(0)}ms;--t:${time.toFixed(0)}ms`
+      }));
     }
-    return out;
+    return svg;
   }
 
   // Slanted rain on a canvas
@@ -572,13 +589,13 @@
     const fork = main[Math.floor(main.length * 0.42)];
     const branch = boltPoints(fork[0], fork[1], fork[0] - h * 0.12, fork[1] + h * 0.2, h * 0.1, 4);
     const d = toPath(main);
-    return {
-      spine: main,
-      markup:
-        '<path class="halo" pathLength="1" d="' + d + '"/>' +
-        '<path class="core" pathLength="1" d="' + d + '"/>' +
-        '<path class="branch" pathLength="1" d="' + toPath(branch) + '"/>'
-    };
+    const svg = svgEl('svg', { class: 'fx-bolt', viewBox: `0 0 ${w} ${h}` });
+    svg.append(
+      svgEl('path', { class: 'halo', pathLength: '1', d }),
+      svgEl('path', { class: 'core', pathLength: '1', d }),
+      svgEl('path', { class: 'branch', pathLength: '1', d: toPath(branch) })
+    );
+    return { spine: main, svg };
   }
 
   function pulse(el, cls) {
@@ -632,15 +649,37 @@
     storm = document.createElement('div');
     storm.className = 'fx-storm';
     storm.setAttribute('aria-hidden', 'true');
-    storm.innerHTML =
-      '<div class="fx-veil"></div>' +
-      CLOUDS +
-      '<div class="fx-hero"><canvas class="fx-fern"></canvas></div>' +
-      '<div class="fx-glow"></div>' +
-      '<canvas class="fx-rain"></canvas>' +
-      '<svg class="fx-grain" aria-hidden="true"><filter id="fx-grain-f"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#fx-grain-f)"/></svg>' +
-      '<svg class="fx-air" viewBox="0 0 ' + strip + ' ' + innerHeight + '">' + buildEmbers(strip, innerHeight) + '</svg>' +
-      '<svg class="fx-bolt" viewBox="0 0 ' + strip + ' ' + innerHeight + '">' + bz.markup + '</svg>';
+
+    const veil = document.createElement('div');
+    veil.className = 'fx-veil';
+    const fxHero = document.createElement('div');
+    fxHero.className = 'fx-hero';
+    const fernCanvas = document.createElement('canvas');
+    fernCanvas.className = 'fx-fern';
+    fxHero.appendChild(fernCanvas);
+    const fxGlow = document.createElement('div');
+    fxGlow.className = 'fx-glow';
+    const rainCanvas = document.createElement('canvas');
+    rainCanvas.className = 'fx-rain';
+
+    const grainSvg = svgEl('svg', { class: 'fx-grain', 'aria-hidden': 'true' });
+    const grainFilter = svgEl('filter', { id: 'fx-grain-f' });
+    grainFilter.append(
+      svgEl('feTurbulence', { type: 'fractalNoise', baseFrequency: '0.8', numOctaves: '2', stitchTiles: 'stitch' }),
+      svgEl('feColorMatrix', { type: 'saturate', values: '0' })
+    );
+    grainSvg.append(grainFilter, svgEl('rect', { width: '100%', height: '100%', filter: 'url(#fx-grain-f)' }));
+
+    storm.append(
+      veil,
+      buildCloudsSvg(),
+      fxHero,
+      fxGlow,
+      rainCanvas,
+      grainSvg,
+      buildEmbersSvg(strip, innerHeight),
+      bz.svg
+    );
 
     document.body.append(storm, flash);
     document.documentElement.classList.add('fx-storm-active');
