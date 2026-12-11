@@ -14,11 +14,11 @@
   <link href="../favicon.ico" rel="icon" type="image/x-icon"/>
   <link href="../style.css?v=65" rel="stylesheet"/>
   <link href="../portfolio.css?v=64" rel="stylesheet"/>
-  <link href="owner.css?v=1" rel="stylesheet"/>
+  <link href="owner.css?v=2" rel="stylesheet"/>
   <script src="../theme.js"></script>
   <script defer src="../project-page.js"></script>
   <script defer src="../blog/blog.js?v=1"></script>
-  <script defer src="owner.js?v=1"></script>
+  <script defer src="owner.js?v=2"></script>
 </head>
 <body class="project-detail-body">
   <!-- Disguised 404 View (identical to 404.html) -->
@@ -87,7 +87,7 @@ cache-control: no-cache
     </main>
 
     <!-- Small corner trigger button -->
-    <button id="owner-corner-btn" class="owner-corner-trigger" type="button" aria-label="Owner access" title=" ">
+    <button id="owner-corner-btn" class="owner-corner-trigger" type="button" aria-label="Owner access">
       <span class="owner-corner-dot" aria-hidden="true"></span>
     </button>
   </div>
@@ -113,127 +113,175 @@ cache-control: no-cache
 
   <!-- Authenticated Owner Studio -->
   <div id="owner-studio" class="owner-studio" hidden>
-    <header class="owner-topbar">
-      <div class="owner-topbar-left">
-        <span class="owner-badge">Owner Studio</span>
-        <span id="owner-sync-mode" class="owner-sync-pill">Checking publish target...</span>
-      </div>
-      <div class="owner-topbar-actions">
-        <a href="../index.html" class="owner-btn owner-btn-ghost" target="_blank" rel="noopener">View site</a>
-        <a href="../blog/index.html" class="owner-btn owner-btn-ghost" target="_blank" rel="noopener">View blog</a>
-        <button id="owner-save-btn" type="button" class="owner-btn owner-btn-primary">Publish live</button>
-        <button id="owner-lock-btn" type="button" class="owner-btn owner-btn-ghost">Lock</button>
+    <header class="owner-bar">
+      <div class="owner-bar-inner">
+        <div class="owner-bar-id">
+          <a class="owner-mark" href="../index.html">Harshith P.</a>
+          <span class="owner-bar-divider" aria-hidden="true">/</span>
+          <span class="owner-bar-section">Studio</span>
+        </div>
+        <div class="owner-bar-actions">
+          <span id="owner-sync-mode" class="owner-connection">Checking connection</span>
+          <a href="../index.html" class="owner-link" target="_blank" rel="noopener">View site</a>
+          <a href="../blog/index.html" class="owner-link" target="_blank" rel="noopener">Blog</a>
+          <button id="owner-save-btn" type="button" class="owner-btn owner-btn-primary">Publish</button>
+          <button id="owner-lock-btn" type="button" class="owner-btn owner-btn-quiet">Lock</button>
+        </div>
       </div>
     </header>
 
-    <div id="owner-status-bar" class="owner-status-bar" hidden></div>
+    <div id="owner-status-bar" class="owner-status-bar" role="status" aria-live="polite" hidden></div>
 
-    <nav class="owner-tabs" aria-label="Studio sections">
-      <button type="button" class="owner-tab active" data-tab="profile">Profile &amp; Media</button>
-      <button type="button" class="owner-tab" data-tab="projects">Projects</button>
-      <button type="button" class="owner-tab" data-tab="skills">Skills &amp; Experience</button>
-      <button type="button" class="owner-tab" data-tab="blog">Blog Writer</button>
-      <button type="button" class="owner-tab" data-tab="security">Live Sync &amp; Code</button>
+    <nav class="owner-tabs" aria-label="Studio sections" role="tablist">
+      <div class="owner-tabs-inner">
+        <button type="button" class="owner-tab active" id="tab-profile" role="tab" aria-selected="true" aria-controls="panel-profile" data-tab="profile">Profile</button>
+        <button type="button" class="owner-tab" id="tab-projects" role="tab" aria-selected="false" aria-controls="panel-projects" data-tab="projects">Projects</button>
+        <button type="button" class="owner-tab" id="tab-skills" role="tab" aria-selected="false" aria-controls="panel-skills" data-tab="skills">Skills &amp; experience</button>
+        <button type="button" class="owner-tab" id="tab-blog" role="tab" aria-selected="false" aria-controls="panel-blog" data-tab="blog">Writing</button>
+        <button type="button" class="owner-tab" id="tab-security" role="tab" aria-selected="false" aria-controls="panel-security" data-tab="security">Access</button>
+      </div>
     </nav>
 
     <main class="owner-main">
       <!-- Profile Tab -->
-      <section class="owner-panel" data-panel="profile">
-        <div class="owner-grid-2">
-          <div class="owner-field">
-            <label for="f-name" class="owner-label">Name</label>
-            <input id="f-name" type="text" class="owner-input"/>
+      <section class="owner-panel" id="panel-profile" data-panel="profile" role="tabpanel" aria-labelledby="tab-profile">
+        <header class="owner-section-head">
+          <span class="owner-section-index" aria-hidden="true">01</span>
+          <div class="owner-section-copy">
+            <h2>Profile</h2>
+            <p>The name, bio, and images that appear on the home page.</p>
           </div>
-          <div class="owner-field">
-            <label for="f-subtitle" class="owner-label">Subtitle (Age, Role, Focus)</label>
-            <input id="f-subtitle" type="text" class="owner-input"/>
-          </div>
-        </div>
+        </header>
 
-        <div class="owner-field">
-          <label for="f-bio" class="owner-label">Bio</label>
-          <textarea id="f-bio" rows="4" class="owner-textarea"></textarea>
-        </div>
-
-        <div class="owner-grid-2">
-          <div class="owner-field">
-            <label for="f-email" class="owner-label">Contact Email</label>
-            <input id="f-email" type="email" class="owner-input"/>
-          </div>
-          <div class="owner-field">
-            <label for="f-quote-author" class="owner-label">Quote Attribution</label>
-            <input id="f-quote-author" type="text" class="owner-input"/>
-          </div>
-        </div>
-
-        <div class="owner-field">
-          <label for="f-quote" class="owner-label">Bottom Quote</label>
-          <input id="f-quote" type="text" class="owner-input"/>
-        </div>
-
-        <div class="owner-grid-2">
-          <div class="owner-card-box">
-            <label for="f-avatar-image" class="owner-label">Custom Avatar Image Path (overrides avatar video if set)</label>
-            <input id="f-avatar-image" type="text" class="owner-input" placeholder="e.g. img/uploads/avatar.webp"/>
-            <div class="owner-upload-row">
-              <input id="f-avatar-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="owner-file-input"/>
-              <button type="button" id="f-avatar-upload-btn" class="owner-btn owner-btn-ghost">Upload photo</button>
-              <button type="button" id="f-avatar-clear-btn" class="owner-btn owner-btn-ghost">Use default video</button>
+        <div class="owner-group">
+          <h3 class="owner-group-title">Identity</h3>
+          <div class="owner-grid-2">
+            <div class="owner-field">
+              <label for="f-name" class="owner-label">Name</label>
+              <input id="f-name" type="text" class="owner-input"/>
+            </div>
+            <div class="owner-field">
+              <label for="f-subtitle" class="owner-label">Subtitle</label>
+              <input id="f-subtitle" type="text" class="owner-input"/>
             </div>
           </div>
 
-          <div class="owner-card-box">
-            <label for="f-banner-image" class="owner-label">Custom Hero Banner Image Path (overrides banner video if set)</label>
-            <input id="f-banner-image" type="text" class="owner-input" placeholder="e.g. img/uploads/banner.webp"/>
-            <div class="owner-upload-row">
-              <input id="f-banner-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="owner-file-input"/>
-              <button type="button" id="f-banner-upload-btn" class="owner-btn owner-btn-ghost">Upload banner</button>
-              <button type="button" id="f-banner-clear-btn" class="owner-btn owner-btn-ghost">Use default video</button>
+          <div class="owner-field">
+            <label for="f-bio" class="owner-label">Bio</label>
+            <textarea id="f-bio" rows="4" class="owner-textarea"></textarea>
+          </div>
+
+          <div class="owner-grid-2">
+            <div class="owner-field">
+              <label for="f-email" class="owner-label">Email</label>
+              <input id="f-email" type="email" class="owner-input"/>
+            </div>
+            <div class="owner-field">
+              <label for="f-quote-author" class="owner-label">Quote author</label>
+              <input id="f-quote-author" type="text" class="owner-input"/>
+            </div>
+          </div>
+
+          <div class="owner-field">
+            <label for="f-quote" class="owner-label">Footer quote</label>
+            <input id="f-quote" type="text" class="owner-input"/>
+          </div>
+        </div>
+
+        <div class="owner-group">
+          <h3 class="owner-group-title">Images</h3>
+          <div class="owner-grid-2">
+            <div class="owner-media">
+              <div class="owner-media-head">
+                <label for="f-avatar-image" class="owner-label">Avatar image</label>
+                <span class="owner-media-note">Overrides the avatar video when set.</span>
+              </div>
+              <input id="f-avatar-image" type="text" class="owner-input" placeholder="img/uploads/avatar.webp"/>
+              <div class="owner-upload-row">
+                <input id="f-avatar-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="owner-file-input"/>
+                <button type="button" id="f-avatar-upload-btn" class="owner-btn owner-btn-ghost">Upload</button>
+                <button type="button" id="f-avatar-clear-btn" class="owner-btn owner-btn-quiet">Use video</button>
+              </div>
+            </div>
+
+            <div class="owner-media">
+              <div class="owner-media-head">
+                <label for="f-banner-image" class="owner-label">Hero banner image</label>
+                <span class="owner-media-note">Overrides the banner video when set.</span>
+              </div>
+              <input id="f-banner-image" type="text" class="owner-input" placeholder="img/uploads/banner.webp"/>
+              <div class="owner-upload-row">
+                <input id="f-banner-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="owner-file-input"/>
+                <button type="button" id="f-banner-upload-btn" class="owner-btn owner-btn-ghost">Upload</button>
+                <button type="button" id="f-banner-clear-btn" class="owner-btn owner-btn-quiet">Use video</button>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
       <!-- Projects Tab -->
-      <section class="owner-panel" data-panel="projects" hidden>
-        <div class="owner-panel-head">
-          <h2>Projects</h2>
-          <button type="button" id="add-project-btn" class="owner-btn owner-btn-primary">+ Add project</button>
-        </div>
+      <section class="owner-panel" id="panel-projects" data-panel="projects" role="tabpanel" aria-labelledby="tab-projects" hidden>
+        <header class="owner-section-head">
+          <span class="owner-section-index" aria-hidden="true">02</span>
+          <div class="owner-section-copy">
+            <h2>Projects</h2>
+            <p>Cards in the selected work and archive lists.</p>
+          </div>
+          <button type="button" id="add-project-btn" class="owner-btn owner-btn-add">Add project</button>
+        </header>
         <div id="projects-editor-list" class="owner-list"></div>
       </section>
 
       <!-- Skills & Experience Tab -->
-      <section class="owner-panel" data-panel="skills" hidden>
-        <div class="owner-panel-head">
-          <h2>Skills</h2>
-          <button type="button" id="add-skill-btn" class="owner-btn owner-btn-primary">+ Add skill group</button>
+      <section class="owner-panel" id="panel-skills" data-panel="skills" role="tabpanel" aria-labelledby="tab-skills" hidden>
+        <header class="owner-section-head">
+          <span class="owner-section-index" aria-hidden="true">03</span>
+          <div class="owner-section-copy">
+            <h2>Skills &amp; experience</h2>
+            <p>Skill groups and the timeline under the archive.</p>
+          </div>
+        </header>
+
+        <div class="owner-subhead">
+          <h3>Skills</h3>
+          <button type="button" id="add-skill-btn" class="owner-btn owner-btn-add">Add skill group</button>
         </div>
         <div id="skills-editor-list" class="owner-list"></div>
 
-        <div class="owner-panel-head owner-section-gap">
-          <h2>Experience</h2>
-          <button type="button" id="add-exp-btn" class="owner-btn owner-btn-primary">+ Add experience</button>
+        <div class="owner-subhead owner-subhead-spaced">
+          <h3>Experience</h3>
+          <button type="button" id="add-exp-btn" class="owner-btn owner-btn-add">Add experience</button>
         </div>
         <div id="exp-editor-list" class="owner-list"></div>
       </section>
 
       <!-- Blog Tab -->
-      <section class="owner-panel" data-panel="blog" hidden>
-        <div class="owner-panel-head">
-          <h2>Blog Posts</h2>
-          <button type="button" id="new-post-btn" class="owner-btn owner-btn-primary">+ New post</button>
-        </div>
+      <section class="owner-panel" id="panel-blog" data-panel="blog" role="tabpanel" aria-labelledby="tab-blog" hidden>
+        <header class="owner-section-head">
+          <span class="owner-section-index" aria-hidden="true">04</span>
+          <div class="owner-section-copy">
+            <h2>Writing</h2>
+            <p>Drafts and published posts for the blog.</p>
+          </div>
+        </header>
+
         <div class="owner-blog-layout">
-          <div id="blog-posts-list" class="owner-blog-sidebar"></div>
+          <div class="owner-blog-sidebar-wrap">
+            <div class="owner-subhead owner-subhead-flat">
+              <h3>Posts</h3>
+              <button type="button" id="new-post-btn" class="owner-btn owner-btn-add">New post</button>
+            </div>
+            <div id="blog-posts-list" class="owner-blog-sidebar"></div>
+          </div>
           <div id="blog-editor-pane" class="owner-blog-editor" hidden>
             <div class="owner-grid-2">
               <div class="owner-field">
-                <label for="b-title" class="owner-label">Post Title</label>
+                <label for="b-title" class="owner-label">Title</label>
                 <input id="b-title" type="text" class="owner-input" placeholder="What I learned building..."/>
               </div>
               <div class="owner-field">
-                <label for="b-slug" class="owner-label">URL Slug</label>
+                <label for="b-slug" class="owner-label">Slug</label>
                 <input id="b-slug" type="text" class="owner-input" placeholder="what-i-learned"/>
               </div>
             </div>
@@ -244,24 +292,27 @@ cache-control: no-cache
                 <input id="b-date" type="date" class="owner-input"/>
               </div>
               <div class="owner-field">
-                <label for="b-tags" class="owner-label">Tags (comma separated)</label>
+                <label for="b-tags" class="owner-label">Tags, comma separated</label>
                 <input id="b-tags" type="text" class="owner-input" placeholder="backend, systems, notes"/>
               </div>
               <div class="owner-field owner-checkbox-wrap">
                 <label class="owner-checkbox-label">
                   <input id="b-published" type="checkbox"/>
-                  <span>Published (visible live)</span>
+                  <span>Published</span>
                 </label>
               </div>
             </div>
 
             <div class="owner-field">
               <label for="b-summary" class="owner-label">Summary</label>
-              <input id="b-summary" type="text" class="owner-input" placeholder="One or two sentences shown on the blog index."/>
+              <input id="b-summary" type="text" class="owner-input" placeholder="One or two sentences for the blog index."/>
             </div>
 
-            <div class="owner-card-box">
-              <label for="b-cover" class="owner-label">Cover Image (optional)</label>
+            <div class="owner-media">
+              <div class="owner-media-head">
+                <label for="b-cover" class="owner-label">Cover image</label>
+                <span class="owner-media-note">Optional. Shown at the top of the post.</span>
+              </div>
               <div class="owner-upload-row">
                 <input id="b-cover" type="text" class="owner-input" placeholder="img/uploads/cover.webp"/>
                 <input id="b-cover-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="owner-file-input"/>
@@ -271,30 +322,39 @@ cache-control: no-cache
 
             <div class="owner-md-split">
               <div class="owner-field">
-                <label for="b-body" class="owner-label">Markdown Content</label>
-                <textarea id="b-body" rows="16" class="owner-textarea owner-mono-area" placeholder="Write in Markdown: # Heading, **bold**, *italic*, `code`, ```blocks```, > quotes, - lists, [link](https://...), ![alt](img/uploads/pic.webp)"></textarea>
+                <label for="b-body" class="owner-label">Body, in Markdown</label>
+                <textarea id="b-body" rows="16" class="owner-textarea owner-mono-area" placeholder="# Heading&#10;&#10;**Bold**, *italic*, `code`, lists, quotes, and [links](https://example.com)."></textarea>
               </div>
               <div class="owner-field">
-                <span class="owner-label">Live Preview</span>
+                <span class="owner-label">Preview</span>
                 <article id="b-preview" class="owner-md-preview blog-prose"></article>
               </div>
             </div>
 
             <div class="owner-editor-footer">
-              <button type="button" id="b-apply-btn" class="owner-btn owner-btn-primary">Save post draft</button>
               <button type="button" id="b-delete-btn" class="owner-btn owner-btn-danger">Delete post</button>
+              <button type="button" id="b-apply-btn" class="owner-btn owner-btn-ghost">Save draft</button>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- Live Sync & Security Tab -->
-      <section class="owner-panel" data-panel="security" hidden>
-        <div class="owner-card-box">
-          <h3>GitHub Live Publish (for harshithp.me / GitHub Pages / Vercel)</h3>
+      <!-- Access Tab -->
+      <section class="owner-panel" id="panel-security" data-panel="security" role="tabpanel" aria-labelledby="tab-security" hidden>
+        <header class="owner-section-head">
+          <span class="owner-section-index" aria-hidden="true">05</span>
+          <div class="owner-section-copy">
+            <h2>Access</h2>
+            <p>Publishing credentials and the owner passcode.</p>
+          </div>
+        </header>
+
+        <div class="owner-group">
+          <h3 class="owner-group-title">Publishing</h3>
           <p class="owner-help">
-            Paste a GitHub Fine-Grained Token scoped strictly to <strong>Contents: Read &amp; write</strong> on <code>Harshith1702/Harshith1702.github.io</code>.
-            It is encrypted with AES-GCM using your passcode before saving in this browser's localStorage.
+            Publish commits <code>site-content.json</code> to the repository below. The token needs
+            <strong>Contents: Read and write</strong> on <code>Harshith1702/Harshith1702.github.io</code>.
+            It is encrypted with your passcode and kept in this browser only.
           </p>
           <div class="owner-grid-2">
             <div class="owner-field">
@@ -307,29 +367,34 @@ cache-control: no-cache
             </div>
           </div>
           <div class="owner-field">
-            <label for="gh-pat" class="owner-label">GitHub Token</label>
-            <input id="gh-pat" type="password" class="owner-input" placeholder="github_pat_..."/>
+            <label for="gh-pat" class="owner-label">GitHub token</label>
+            <input id="gh-pat" type="password" class="owner-input" placeholder="github_pat_..." autocomplete="off"/>
           </div>
           <div class="owner-upload-row">
-            <button type="button" id="gh-save-token-btn" class="owner-btn owner-btn-primary">Encrypt &amp; save token</button>
-            <button type="button" id="gh-clear-token-btn" class="owner-btn owner-btn-ghost">Forget saved token</button>
+            <button type="button" id="gh-save-token-btn" class="owner-btn owner-btn-primary">Save token</button>
+            <button type="button" id="gh-clear-token-btn" class="owner-btn owner-btn-quiet">Remove saved token</button>
           </div>
         </div>
 
-        <div class="owner-card-box owner-section-gap">
-          <h3>Change Owner Passcode</h3>
-          <p class="owner-help">Updates the PBKDF2-SHA256 hash stored in <code>site-content.json</code> (never stores your raw code). Remember to click <strong>Publish live</strong> afterward.</p>
+        <div class="owner-group">
+          <h3 class="owner-group-title">Passcode</h3>
+          <p class="owner-help">
+            Replaces the PBKDF2-SHA256 hash in <code>site-content.json</code>. The raw code is never stored.
+            Publish afterward to save it.
+          </p>
           <div class="owner-grid-2">
             <div class="owner-field">
-              <label for="sec-new-code" class="owner-label">New Passcode</label>
-              <input id="sec-new-code" type="password" class="owner-input" minlength="6" placeholder="At least 6 characters"/>
+              <label for="sec-new-code" class="owner-label">New passcode</label>
+              <input id="sec-new-code" type="password" class="owner-input" minlength="6" placeholder="At least 6 characters" autocomplete="new-password"/>
             </div>
             <div class="owner-field">
-              <label for="sec-confirm-code" class="owner-label">Confirm New Passcode</label>
-              <input id="sec-confirm-code" type="password" class="owner-input" minlength="6" placeholder="Repeat passcode"/>
+              <label for="sec-confirm-code" class="owner-label">Confirm passcode</label>
+              <input id="sec-confirm-code" type="password" class="owner-input" minlength="6" placeholder="Repeat passcode" autocomplete="new-password"/>
             </div>
           </div>
-          <button type="button" id="sec-update-code-btn" class="owner-btn owner-btn-primary">Update passcode hash</button>
+          <div>
+            <button type="button" id="sec-update-code-btn" class="owner-btn owner-btn-ghost">Update passcode</button>
+          </div>
         </div>
       </section>
     </main>

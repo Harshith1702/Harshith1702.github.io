@@ -122,7 +122,7 @@
         const res = await fetch('/api/health', { cache: 'no-store' });
         if (res.ok) {
           serverSupportsLocalSave = true;
-          syncModePill.textContent = 'Target: Local / Node server';
+          syncModePill.textContent = 'Local server';
           return;
         }
       } catch (err) {
@@ -131,7 +131,7 @@
     }
     serverSupportsLocalSave = false;
     const hasToken = Boolean(localStorage.getItem(TOKEN_STORAGE_KEY));
-    syncModePill.textContent = hasToken ? 'Target: GitHub Live Repo (token ready)' : 'Target: GitHub Live Repo (add token in Live Sync tab)';
+    syncModePill.textContent = hasToken ? 'GitHub connected' : 'GitHub token missing';
   }
 
   function openAuthModal() {
@@ -208,7 +208,7 @@
 
   function enterStudio() {
     if (decoyView) decoyView.hidden = true;
-    document.title = 'Owner Studio / Harshith Padakanti';
+    document.title = 'Studio / Harshith Padakanti';
     studio.hidden = false;
     detectPublishTarget();
     hydrateStudioFields();
@@ -224,14 +224,34 @@
   document.getElementById('owner-lock-btn')?.addEventListener('click', lockStudio);
 
   // Tab switching
-  const tabs = document.querySelectorAll('.owner-tab');
+  const tabs = Array.from(document.querySelectorAll('.owner-tab'));
   const panels = document.querySelectorAll('.owner-panel');
-  tabs.forEach(tab => {
-    tab.addEventListener('click', () => {
-      const target = tab.dataset.tab;
-      tabs.forEach(t => t.classList.toggle('active', t === tab));
-      panels.forEach(p => { p.hidden = p.dataset.panel !== target; });
+
+  function activateTab(tab) {
+    const target = tab.dataset.tab;
+    tabs.forEach(t => {
+      const selected = t === tab;
+      t.classList.toggle('active', selected);
+      t.setAttribute('aria-selected', selected ? 'true' : 'false');
+      t.tabIndex = selected ? 0 : -1;
     });
+    panels.forEach(p => { p.hidden = p.dataset.panel !== target; });
+  }
+
+  tabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => activateTab(tab));
+    tab.addEventListener('keydown', (event) => {
+      let next = null;
+      if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
+      else if (event.key === 'ArrowLeft') next = (index - 1 + tabs.length) % tabs.length;
+      else if (event.key === 'Home') next = 0;
+      else if (event.key === 'End') next = tabs.length - 1;
+      if (next === null) return;
+      event.preventDefault();
+      activateTab(tabs[next]);
+      tabs[next].focus();
+    });
+    tab.tabIndex = index === 0 ? 0 : -1;
   });
 
   function slugify(text) {
@@ -306,7 +326,7 @@
 
   async function getGithubConfig() {
     const enc = localStorage.getItem(TOKEN_STORAGE_KEY);
-    if (!enc) throw new Error('Add your GitHub token in the Live Sync & Code tab first.');
+    if (!enc) throw new Error('Add a GitHub token in the Access tab first.');
     const token = await decryptToken(enc, unlockedPasscode);
     const repo = document.getElementById('gh-repo').value.trim() || 'Harshith1702/Harshith1702.github.io';
     const branch = document.getElementById('gh-branch').value.trim() || 'main';
@@ -371,13 +391,13 @@
       showStatus('Uploading avatar image...');
       const relPath = await uploadImageFile(document.getElementById('f-avatar-file'));
       document.getElementById('f-avatar-image').value = relPath;
-      showStatus(`Avatar uploaded to ${relPath}. Click Publish live to apply.`);
+      showStatus(`Avatar uploaded to ${relPath}. Click Publish to apply.`);
     } catch (err) { showStatus(err.message, true); }
   });
 
   document.getElementById('f-avatar-clear-btn')?.addEventListener('click', () => {
     document.getElementById('f-avatar-image').value = '';
-    showStatus('Avatar reset to default video. Click Publish live to apply.');
+    showStatus('Avatar reset to the default video. Click Publish to apply.');
   });
 
   document.getElementById('f-banner-upload-btn')?.addEventListener('click', async () => {
@@ -385,36 +405,53 @@
       showStatus('Uploading banner image...');
       const relPath = await uploadImageFile(document.getElementById('f-banner-file'));
       document.getElementById('f-banner-image').value = relPath;
-      showStatus(`Banner uploaded to ${relPath}. Click Publish live to apply.`);
+      showStatus(`Banner uploaded to ${relPath}. Click Publish to apply.`);
     } catch (err) { showStatus(err.message, true); }
   });
 
   document.getElementById('f-banner-clear-btn')?.addEventListener('click', () => {
     document.getElementById('f-banner-image').value = '';
-    showStatus('Banner reset to default video. Click Publish live to apply.');
+    showStatus('Banner reset to the default video. Click Publish to apply.');
   });
 
   // Projects editor
-  function renderProjectsEditor() {
+  function renderProjectsEditor(openId) {
     const list = document.getElementById('projects-editor-list');
     list.replaceChildren();
     siteData.projects.forEach((proj, idx) => {
-      const card = document.createElement('div');
-      card.className = 'owner-item-card';
+      const card = document.createElement('details');
+      card.className = 'owner-item-card owner-item-fold';
+      if (openId && proj.id === openId) card.open = true;
 
-      const bar = document.createElement('div');
+      const bar = document.createElement('summary');
       bar.className = 'owner-item-bar';
-      const titleTag = document.createElement('strong');
-      titleTag.textContent = `${String(idx + 1).padStart(2, '0')} - ${proj.title || 'Untitled project'}`;
-      const btns = document.createElement('div');
-      btns.className = 'owner-upload-row';
+      const titleTag = document.createElement('span');
+      titleTag.className = 'owner-item-title';
+      titleTag.textContent = `${String(idx + 1).padStart(2, '0')} / ${proj.title || 'Untitled project'}`;
+      const stateTag = document.createElement('span');
+      stateTag.className = 'owner-item-state';
+      stateTag.textContent = proj.featured ? 'Featured' : 'Archive';
+      const toggle = document.createElement('span');
+      toggle.className = 'owner-item-toggle';
+      toggle.setAttribute('aria-hidden', 'true');
+      toggle.textContent = card.open ? '−' : '+';
+      bar.append(titleTag, stateTag, toggle);
+      card.addEventListener('toggle', () => { toggle.textContent = card.open ? '−' : '+'; });
 
+      const body = document.createElement('div');
+      body.className = 'owner-item-body';
+
+      const actions = document.createElement('div');
+      actions.className = 'owner-item-actions';
       const featLabel = document.createElement('label');
       featLabel.className = 'owner-checkbox-label';
       const featChk = document.createElement('input');
       featChk.type = 'checkbox';
       featChk.checked = Boolean(proj.featured);
-      featChk.addEventListener('change', () => { proj.featured = featChk.checked; });
+      featChk.addEventListener('change', () => {
+        proj.featured = featChk.checked;
+        stateTag.textContent = proj.featured ? 'Featured' : 'Archive';
+      });
       const featText = document.createElement('span');
       featText.textContent = 'Featured';
       featLabel.append(featChk, featText);
@@ -428,14 +465,13 @@
         renderProjectsEditor();
       });
 
-      btns.append(featLabel, delBtn);
-      bar.append(titleTag, btns);
+      actions.append(featLabel, delBtn);
 
       const row1 = document.createElement('div');
       row1.className = 'owner-grid-2';
       row1.append(
-        createField('Title', proj.title, v => { proj.title = v; titleTag.textContent = `${String(idx + 1).padStart(2, '0')} - ${v || 'Untitled'}`; }),
-        createField('Badge', proj.badge, v => { proj.badge = v; })
+        createField('Title', proj.title, v => { proj.title = v; titleTag.textContent = `${String(idx + 1).padStart(2, '0')} / ${v || 'Untitled'}`; }),
+        createField('Card label', proj.badge, v => { proj.badge = v; })
       );
 
       const descField = createField('Description', proj.description, v => { proj.description = v; }, true);
@@ -445,14 +481,14 @@
       row2.append(
         createField('Live URL', proj.liveUrl, v => { proj.liveUrl = v; }),
         createField('GitHub URL', proj.githubUrl, v => { proj.githubUrl = v; }),
-        createField('Tech Stack (comma separated)', (proj.stack || []).join(', '), v => {
+        createField('Stack, comma separated', (proj.stack || []).join(', '), v => {
           proj.stack = v.split(',').map(s => s.trim()).filter(Boolean);
         })
       );
 
       const imgRow = document.createElement('div');
       imgRow.className = 'owner-grid-2';
-      const imgField = createField('Preview Image Path', proj.image, v => { proj.image = v; });
+      const imgField = createField('Preview image', proj.image, v => { proj.image = v; });
       const imgUploadWrap = document.createElement('div');
       imgUploadWrap.className = 'owner-upload-row';
       const fileIn = document.createElement('input');
@@ -469,19 +505,20 @@
           const rel = await uploadImageFile(fileIn);
           proj.image = rel;
           imgField.querySelector('input').value = rel;
-          showStatus(`Uploaded ${rel}. Click Publish live to apply.`);
+          showStatus(`Uploaded ${rel}. Click Publish to apply.`);
         } catch (err) { showStatus(err.message, true); }
       });
       imgUploadWrap.append(fileIn, upBtn);
       imgRow.append(imgField, imgUploadWrap);
 
-      card.append(bar, row1, descField, row2, imgRow);
+      body.append(actions, row1, descField, row2, imgRow);
+      card.append(bar, body);
       list.appendChild(card);
     });
   }
 
   document.getElementById('add-project-btn')?.addEventListener('click', () => {
-    siteData.projects.unshift({
+    const project = {
       id: 'proj-' + Date.now(),
       title: 'New Project',
       badge: 'Web app',
@@ -492,8 +529,9 @@
       image: '',
       stack: [],
       featured: true
-    });
-    renderProjectsEditor();
+    };
+    siteData.projects.unshift(project);
+    renderProjectsEditor(project.id);
   });
 
   // Skills & Experience editors
@@ -609,7 +647,7 @@
     if (siteData.blogs.length === 0) {
       const empty = document.createElement('p');
       empty.className = 'owner-help';
-      empty.textContent = 'No blog posts yet. Click "+ New post" to write your first post.';
+      empty.textContent = 'No posts yet. Start a draft with New post.';
       sidebar.appendChild(empty);
       blogEditorPane.hidden = true;
       return;
@@ -623,7 +661,7 @@
       t.textContent = post.title || 'Untitled post';
       const meta = document.createElement('span');
       meta.className = 'owner-post-meta';
-      meta.textContent = `${post.published ? 'Published' : 'Draft'} • ${post.date || 'No date'}`;
+      meta.textContent = `${post.published ? 'Published' : 'Draft'} / ${post.date || 'No date'}`;
       btn.append(t, meta);
       btn.addEventListener('click', () => openPostInEditor(idx));
       sidebar.appendChild(btn);
@@ -668,20 +706,20 @@
       id: 'post-' + Date.now(),
       slug: 'post-' + Date.now(),
       slugLocked: false,
-      title: 'Untitled Post',
+      title: 'Untitled post',
       date: today,
       tags: [],
       summary: '',
       coverImage: '',
       published: false,
-      body: '# Heading\n\nWrite your thoughts here.\n'
+      body: '# Heading\n\nWrite here.\n'
     });
     openPostInEditor(0);
   });
 
   document.getElementById('b-apply-btn')?.addEventListener('click', () => {
     saveCurrentPostIntoState();
-    showStatus('Post updated in studio. Click Publish live to push changes.');
+    showStatus('Draft saved in the studio. Publish to push it live.');
   });
 
   document.getElementById('b-delete-btn')?.addEventListener('click', () => {
@@ -690,7 +728,7 @@
     activePostIdx = siteData.blogs.length > 0 ? 0 : -1;
     if (activePostIdx >= 0) openPostInEditor(0);
     else renderBlogSidebar();
-    showStatus('Post removed. Click Publish live to apply.');
+    showStatus('Post removed. Publish to apply.');
   });
 
   document.getElementById('b-cover-upload-btn')?.addEventListener('click', async () => {
@@ -702,7 +740,7 @@
     } catch (err) { showStatus(err.message, true); }
   });
 
-  // Live Sync & Security tab
+  // Access tab
   document.getElementById('gh-save-token-btn')?.addEventListener('click', async () => {
     const pat = document.getElementById('gh-pat').value.trim();
     const repo = document.getElementById('gh-repo').value.trim();
@@ -714,7 +752,7 @@
       localStorage.setItem(REPO_META_KEY, JSON.stringify({ repo, branch }));
       document.getElementById('gh-pat').value = '';
       detectPublishTarget();
-      showStatus('GitHub token encrypted with your passcode and stored locally.');
+      showStatus('Token encrypted and saved in this browser.');
     } catch (err) {
       showStatus(err.message, true);
     }
@@ -723,7 +761,7 @@
   document.getElementById('gh-clear-token-btn')?.addEventListener('click', () => {
     localStorage.removeItem(TOKEN_STORAGE_KEY);
     detectPublishTarget();
-    showStatus('Saved GitHub token removed from this browser.');
+    showStatus('Saved token removed.');
   });
 
   document.getElementById('sec-update-code-btn')?.addEventListener('click', async () => {
@@ -747,20 +785,24 @@
       unlockedPasscode = nextCode;
       document.getElementById('sec-new-code').value = '';
       document.getElementById('sec-confirm-code').value = '';
-      showStatus('Passcode hash updated. Click Publish live to persist.');
+      showStatus('Passcode updated. Publish to save it.');
     } catch (err) {
       showStatus(err.message, true);
     }
   });
 
-  // Publish live button
-  document.getElementById('owner-save-btn')?.addEventListener('click', async () => {
+  // Publish button
+  const saveBtn = document.getElementById('owner-save-btn');
+  saveBtn?.addEventListener('click', async () => {
+    if (saveBtn.disabled) return;
+    saveBtn.disabled = true;
+    saveBtn.textContent = 'Publishing';
     try {
       collectProfileFromInputs();
       if (activePostIdx >= 0 && !blogEditorPane.hidden) {
         saveCurrentPostIntoState();
       }
-      showStatus('Publishing changes...');
+      showStatus('Publishing...');
 
       if (serverSupportsLocalSave) {
         const res = await fetch('/api/owner/content', {
@@ -770,7 +812,7 @@
         });
         const data = await res.json();
         if (!res.ok || !data.success) throw new Error(data.error || 'Local save failed');
-        showStatus('Saved directly to server. Changes are live.');
+        showStatus('Saved to the local server.');
         return;
       }
 
@@ -778,9 +820,12 @@
       const jsonText = JSON.stringify(siteData, null, 2) + '\n';
       const b64 = bytesToBase64(te.encode(jsonText));
       await githubPutFile(repo, branch, token, 'site-content.json', b64, 'owner: update site content');
-      showStatus('Committed to GitHub! Live site updates as soon as Pages/Vercel finishes deploying (~15-30s).');
+      showStatus('Published to GitHub. The live site updates after the build finishes.');
     } catch (err) {
       showStatus(err.message, true);
+    } finally {
+      saveBtn.disabled = false;
+      saveBtn.textContent = 'Publish';
     }
   });
 })();

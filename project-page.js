@@ -49,6 +49,8 @@ if (window.location.protocol.startsWith('http') && navigator.doNotTrack !== '1' 
 
     window.addEventListener('keydown', (e) => {
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.metaKey || e.ctrlKey) return;
+      const ownerStudio = document.getElementById('owner-studio');
+      if (ownerStudio && !ownerStudio.hidden) return;
       const routes = {
         '1': basePath,
         'h': basePath,
